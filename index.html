@@ -7936,10 +7936,11 @@ function _iterableToArrayLimit(r, t) { var e = null == r ? null : "undefined" !=
       });
     });
     var c = CH(),
-      cols = 5,
-      cw = (W - 2 * WALL - 24) / cols,
-      ch = Math.min(96, (H - 246) / 4 - 8),
-      gy = 236;
+      cols = 4,
+      cw = (W - 2 * WALL - 18) / cols,
+      rows = Math.ceil(COST.length / cols),
+      ch = Math.min(118, (H - 244) / rows - 6),
+      gy = 234;
     COST.forEach(function (k, i) {
       var col = i % cols,
         row = Math.floor(i / cols),
@@ -7955,10 +7956,12 @@ function _iterableToArrayLimit(r, t) { var e = null == r ? null : "undefined" !=
       ctx.lineWidth = eq ? 3.5 : 2;
       rrPath(x, y, cw, ch, 12);
       ctx.stroke();
-      miniChar(c, k.id, x + cw / 2, y + ch * .68, ch / 108, !own && k.g < 0);
+      miniChar(c, k.id, x + cw / 2, y + ch * .72, Math.min(1.15, ch / 100), !own && k.g < 0);
       ctx.fillStyle = RAR[k.r].c;
-      rr(x + 3, y + 3, cw - 6, 13, 6);
-      txt(k.n, x + cw / 2, y + 10, 9, '#14121a');
+      rr(x + 3, y + 3, cw - 6, 19, 8);
+      ctx.fillStyle = 'rgba(0,0,0,.25)';
+      rr(x + 3, y + 14, cw - 6, 8, 4);
+      txt(k.n, x + cw / 2, y + 13.5, 14, '#fff');
       if (k.r === 'e' || k.r === 'd') {
         ctx.save();
         rrPath(x, y, cw, ch, 12);
@@ -7972,16 +7975,16 @@ function _iterableToArrayLimit(r, t) { var e = null == r ? null : "undefined" !=
         ctx.fillRect(x, y, cw, ch);
         ctx.restore();
       }
-      if (eq) txt('GİYİLİ', x + cw / 2, y + ch - 10, 11, '#ffe066');else if (own) txt('SAHİP', x + cw / 2, y + ch - 10, 11, '#9ef0a0');else if (k.g > 0) {
-        txt(k.g, x + cw / 2 + 6, y + ch - 10, 11, '#ffe066');
+      if (eq) txt('GİYİLİ', x + cw / 2, y + ch - 10, 13, '#ffe066');else if (own) txt('SAHİP', x + cw / 2, y + ch - 10, 13, '#9ef0a0');else if (k.g > 0) {
+        txt(k.g, x + cw / 2 + 7, y + ch - 10, 14, '#ffe066');
         ctx.save();
-        ctx.translate(x + cw / 2 - 15, y + ch - 10);
+        ctx.translate(x + cw / 2 - 17, y + ch - 10);
         ctx.fillStyle = '#ffc93c';
         ctx.beginPath();
         ctx.arc(0, 0, 5, 0, 7);
         ctx.fill();
         ctx.restore();
-      } else txt('SANDIK', x + cw / 2, y + ch - 10, 11, '#d6b3ff');
+      } else txt('SANDIK', x + cw / 2, y + ch - 10, 13, '#e2c6ff');
       UI.push({
         x: x,
         y: y,

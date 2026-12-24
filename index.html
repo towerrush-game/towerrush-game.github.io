@@ -9012,6 +9012,7 @@ function _iterableToArrayLimit(r, t) { var e = null == r ? null : "undefined" !=
     ctx.translate(cx, cy);
     ctx.scale(s, s);
     var cc = Object.assign({}, c, {
+      _lk: 1,
       look: lookFor(c, cid)
     });
     drawChar(cc, {
@@ -9075,6 +9076,7 @@ function _iterableToArrayLimit(r, t) { var e = null == r ? null : "undefined" !=
       ctx.translate(xx, yy);
       ctx.scale(-d * 1.7, 1.7);
       var cc = Object.assign({}, c, {
+        _lk: 1,
         look: lookFor(c)
       });
       drawChar(cc, {
@@ -9137,6 +9139,7 @@ function _iterableToArrayLimit(r, t) { var e = null == r ? null : "undefined" !=
     ctx.translate(W / 2, cy + Math.sin(time * 3) * -4);
     ctx.scale(3.3, 3.3);
     drawChar(Object.assign({}, c, {
+      _lk: 1,
       look: lookFor(c)
     }), {
       face: 1,
@@ -9408,6 +9411,7 @@ function _iterableToArrayLimit(r, t) { var e = null == r ? null : "undefined" !=
         ctx.translate(W - WALL - 34, y + ch / 2);
         ctx.scale(.75, .75);
         drawChar(Object.assign({}, CH(), {
+          _lk: 1,
           look: lookFor(CH())
         }), {
           face: -1,
@@ -9665,6 +9669,7 @@ function _iterableToArrayLimit(r, t) { var e = null == r ? null : "undefined" !=
       ctx.translate(W / 2, cy + 60 - q * 20);
       ctx.scale(2.6 * q, 2.6 * q);
       drawChar(Object.assign({}, CH(), {
+        _lk: 1,
         look: lookFor(CH(), k.id)
       }), {
         face: 1,
@@ -9860,6 +9865,7 @@ function _iterableToArrayLimit(r, t) { var e = null == r ? null : "undefined" !=
     ctx.translate(W / 2, H * .16 + 92);
     ctx.scale(1.9, 1.9);
     drawChar(Object.assign({}, CH(), {
+      _lk: 1,
       look: lookFor(CH())
     }), {
       face: 1,

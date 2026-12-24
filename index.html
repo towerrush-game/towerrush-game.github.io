@@ -6545,10 +6545,12 @@ function _iterableToArrayLimit(r, t) { var e = null == r ? null : "undefined" !=
   addEventListener('keydown', function (e) {
     if (e.code === 'ArrowLeft' || e.code === 'KeyA') {
       keys.l = 1;
+      if (!e.repeat) keys.last = -1;
       if (state === 'menu' && scr === 'home' && !e.repeat) pick(-1);
     }
     if (e.code === 'ArrowRight' || e.code === 'KeyD') {
       keys.r = 1;
+      if (!e.repeat) keys.last = 1;
       if (state === 'menu' && scr === 'home' && !e.repeat) pick(1);
     }
     if (e.code === 'Space' || e.code === 'Enter' || e.code === 'ArrowUp') {
@@ -6587,9 +6589,16 @@ function _iterableToArrayLimit(r, t) { var e = null == r ? null : "undefined" !=
     }
     if (state === 'play') {
       var n = performance.now();
-      if (n - lastTap < 280) superMove();
-      lastTap = n;
-      touches.set(e.pointerId, sideOf(e));
+      var sd = sideOf(e);
+      /* ozel hareket: ayni tarafa, ayni noktaya bilerek cift dokunus */
+      if (n - lastTap < 260 && sd === tapSide && Math.abs(e.clientX - tapX) < 60) {
+        superMove();
+        lastTap = 0;
+      } else lastTap = n;
+      tapSide = sd;
+      tapX = e.clientX;
+      touches.delete(e.pointerId);
+      touches.set(e.pointerId, sd);
       return;
     }
     if (state === 'over' && overT < (P.win ? 1 : .6)) return;
@@ -6605,30 +6614,30 @@ function _iterableToArrayLimit(r, t) { var e = null == r ? null : "undefined" !=
     }
   });
   cv.addEventListener('pointermove', function (e) {
-    if (touches.has(e.pointerId)) touches.set(e.pointerId, sideOf(e));
+    if (!touches.has(e.pointerId)) return;
+    var sd = sideOf(e);
+    if (touches.get(e.pointerId) !== sd) {
+      touches.delete(e.pointerId);
+      touches.set(e.pointerId, sd);
+    }
   });
   ['pointerup', 'pointercancel', 'pointerleave'].forEach(function (n) {
     return cv.addEventListener(n, function (e) {
       return touches.delete(e.pointerId);
     });
   });
+  /* son basilan yon gecerli: iki parmak cakissa da karakter durmaz */
   function dirInput() {
-    var l = keys.l,
-      r = keys.r;
-    var _iterator = _createForOfIteratorHelper(touches.values()),
-      _step;
-    try {
-      for (_iterator.s(); !(_step = _iterator.n()).done;) {
-        var v = _step.value;
-        if (v < 0) l = 1;else r = 1;
-      }
-    } catch (err) {
-      _iterator.e(err);
-    } finally {
-      _iterator.f();
-    }
-    return (r ? 1 : 0) - (l ? 1 : 0);
+    var d = 0;
+    touches.forEach(function (v) {
+      d = v;
+    });
+    if (d) return d;
+    if (keys.l && keys.r) return keys.last || 0;
+    return (keys.r ? 1 : 0) - (keys.l ? 1 : 0);
   }
+  var tapSide = 0,
+    tapX = 0;
   function pick(d) {
     sel = (sel + d + CHARS.length) % CHARS.length;
     save();

@@ -6466,8 +6466,12 @@ function _iterableToArrayLimit(r, t) { var e = null == r ? null : "undefined" !=
       });
     }
   }
+  /* kulenin tepesi: son bolumun sonu */
+  var TOPF = function TOPF() {
+    return ZONES.length * PER_ZONE;
+  };
   function gen() {
-    while (-genI * GAP > cam - 300) {
+    while (-genI * GAP > cam - 300 && genI <= TOPF()) {
       plats.push(makeFloor(genI));
       genI++;
     }
@@ -6552,7 +6556,7 @@ function _iterableToArrayLimit(r, t) { var e = null == r ? null : "undefined" !=
       audio();
       if (state === 'play') {
         if (!e.repeat) superMove();
-      } else if (state === 'menu' && scr === 'home' || state === 'over' && overT > 0.6) startGame();else if (state === 'menu' && scr === 'splash') go('home');
+      } else if (state === 'menu' && scr === 'home' || state === 'over' && overT > (P.win ? 1 : .6)) startGame();else if (state === 'menu' && scr === 'splash') go('home');
     }
     if (e.code === 'Escape' || e.code === 'KeyP') {
       if (state === 'play') state = 'pause';else if (state === 'pause') {
@@ -6588,7 +6592,7 @@ function _iterableToArrayLimit(r, t) { var e = null == r ? null : "undefined" !=
       touches.set(e.pointerId, sideOf(e));
       return;
     }
-    if (state === 'over' && overT < 0.6) return;
+    if (state === 'over' && overT < (P.win ? 1 : .6)) return;
     var r = cv.getBoundingClientRect(),
       x = (e.clientX - r.left) / sc,
       y = (e.clientY - r.top) / sc;
@@ -7106,7 +7110,11 @@ function _iterableToArrayLimit(r, t) { var e = null == r ? null : "undefined" !=
     P.sx = 1.1;
     P.sy = .92;
     P.usedAir = false;
-    landFx(P.x, p.y, ZONES[zoneOf(p.i) % ZONES.length].k);
+    landFx(P.x, p.y, ZONES[Math.min(ZONES.length - 1, zoneOf(p.i))].k);
+    if (p.i >= TOPF()) {
+      winGame();
+      return;
+    }
     var gained = p.i - lastFloor;
     if (gained >= 2) {
       if (!combo) combo = {
@@ -7294,6 +7302,7 @@ function _iterableToArrayLimit(r, t) { var e = null == r ? null : "undefined" !=
       P.vy += G * GM * dt;
       if (zk === 'ocean') P.vy = Math.min(P.vy, 520);
     }
+    if (P.rocket > 0 && P.y < -TOPF() * GAP - 60) P.rocket = 0;
     if (P.magnet > 0) P.magnet -= dt;
     if (P.goo > 0) P.goo -= dt;
     if (P.stick > 0) {
@@ -7368,6 +7377,31 @@ function _iterableToArrayLimit(r, t) { var e = null == r ? null : "undefined" !=
         buzz(40);
       } else gameOver();
     }
+  }
+  function winGame() {
+    floorMax = TOPF();
+    lastFloor = floorMax;
+    endCombo();
+    runGems++;
+    coins += runCoins;
+    SV.gems += runGems;
+    SV.maxFloor = Math.max(SV.maxFloor, floorMax);
+    SV.runs++;
+    SV.wins = (SV.wins || 0) + 1;
+    score = floorMax * 10 + bonus;
+    P.newBest = score > best && score > 0;
+    if (P.newBest) best = score;
+    P.win = true;
+    state = 'over';
+    overT = 0;
+    persist();
+    [523, 659, 784, 1047, 784, 1047, 1319].forEach(function (f, i) {
+      setTimeout(function () {
+        tone(f, i === 6 ? .7 : .16, 'triangle', .1);
+        tone(f / 2, i === 6 ? .7 : .16, 'square', .03);
+      }, i * 130);
+    });
+    buzz(120);
   }
   function gameOver() {
     endCombo();
@@ -8304,7 +8338,7 @@ function _iterableToArrayLimit(r, t) { var e = null == r ? null : "undefined" !=
           ctx.fillRect(x0, y + SEG - 4, WALL, 4);
           continue;
         }
-        var wz = zoneOf(Math.max(0, Math.floor(-y / GAP))),
+        var wz = Math.min(ZONES.length - 1, zoneOf(Math.max(0, Math.floor(-y / GAP)))),
           wk = ZONES[wz % ZONES.length].k;
         Z2[wk].wall(ctx, x0, y, WALL, SEG, side, hp, i, time);
         if (hp < WALLHP) {
@@ -8322,10 +8356,14 @@ function _iterableToArrayLimit(r, t) { var e = null == r ? null : "undefined" !=
     }
     {
       var m0 = Math.max(1, Math.ceil(-(cam + H) / (PER_ZONE * GAP))),
-        m1 = Math.floor(-cam / (PER_ZONE * GAP)) + 1;
+        m1 = Math.min(ZONES.length, Math.floor(-cam / (PER_ZONE * GAP)) + 1);
       for (var m = m0; m <= m1; m++) {
         var gy = -m * PER_ZONE * GAP,
-          nz = ZONES[m % ZONES.length],
+          fin = m === ZONES.length,
+          nz = fin ? {
+            n: 'BİTİŞ',
+            br: '#e8a81c'
+          } : ZONES[m],
           oz = ZONES[(m - 1) % ZONES.length];
         var by0 = gy + 12,
           bh = 66,
@@ -8412,8 +8450,8 @@ function _iterableToArrayLimit(r, t) { var e = null == r ? null : "undefined" !=
         ctx.stroke();
         ctx.fillStyle = 'rgba(255,255,255,.25)';
         rr(_sx2 + 8, _sy + 4, sw - 16, 5, 3);
-        var unseen = m > Math.floor(SV.maxFloor / PER_ZONE);
-        txt(m % ZONES.length + 1 + ' · ' + nz.n, W / 2 + (unseen ? 9 : 0), _sy + 21, 17, '#fff');
+        var unseen = !fin && m > Math.floor(SV.maxFloor / PER_ZONE);
+        txt(fin ? nz.n : m + 1 + ' · ' + nz.n, W / 2 + (unseen ? 9 : 0), _sy + 21, 17, '#fff');
         if (unseen) {
           ctx.save();
           ctx.translate(_sx2 + 16, _sy + 21);
@@ -8435,7 +8473,7 @@ function _iterableToArrayLimit(r, t) { var e = null == r ? null : "undefined" !=
       for (_iterator0.s(); !(_step0 = _iterator0.n()).done;) {
         var p = _step0.value;
         if (p.gone) continue;
-        var pk = ZONES[zoneOf(p.i) % ZONES.length].k;
+        var pk = ZONES[Math.min(ZONES.length - 1, zoneOf(p.i))].k;
         ctx.save();
         if (p.fade >= 0) ctx.globalAlpha = Math.max(0, p.fade / .55);else if (p.t === 'vanish') ctx.globalAlpha = .78 + .18 * Math.sin(time * 4 + p.i);else if (p.t === 'blink') ctx.globalAlpha = blinkOn(p) ? (time * .7 + p.ph) % 1 > .5 ? .55 + .45 * Math.abs(Math.sin(time * 30)) : 1 : .16;
         ctx.translate(p.x, p.y + p.dy);
@@ -10029,7 +10067,117 @@ function _iterableToArrayLimit(r, t) { var e = null == r ? null : "undefined" !=
       go('home');
     });
   }
+  function drawCup(x, y, s) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(s, s);
+    ctx.lineJoin = 'round';
+    ctx.lineCap = 'round';
+    [['#14121a', 13], ['#ffb514', 6.5]].forEach(function (q) {
+      ctx.strokeStyle = q[0];
+      ctx.lineWidth = q[1];
+      [-1, 1].forEach(function (d) {
+        ctx.beginPath();
+        ctx.moveTo(d * 27, -34);
+        ctx.bezierCurveTo(d * 58, -38, d * 52, 2, d * 18, 4);
+        ctx.stroke();
+      });
+    });
+    var g = ctx.createLinearGradient(-34, 0, 34, 0);
+    g.addColorStop(0, '#ff9d1f');
+    g.addColorStop(.35, '#fff0a0');
+    g.addColorStop(.6, '#ffc93c');
+    g.addColorStop(1, '#e8850f');
+    ctx.strokeStyle = '#14121a';
+    ctx.lineWidth = 4;
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.moveTo(-34, -46);
+    ctx.lineTo(34, -46);
+    ctx.bezierCurveTo(34, -4, 18, 14, 7, 17);
+    ctx.lineTo(7, 30);
+    ctx.lineTo(-7, 30);
+    ctx.lineTo(-7, 17);
+    ctx.bezierCurveTo(-18, 14, -34, -4, -34, -46);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    rrPath(-38, -53, 76, 12, 6);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = '#5b3d8f';
+    rrPath(-25, 30, 50, 17, 5);
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+    star(x, y - 18 * s, 13 * s, '#ffffff');
+  }
+  function drawWin() {
+    var g = ctx.createLinearGradient(0, 0, 0, H);
+    g.addColorStop(0, 'rgba(44,18,92,.94)');
+    g.addColorStop(1, 'rgba(15,8,35,.94)');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, W, H);
+    var cy = H * .32,
+      k = Math.min(1, overT * 2.6),
+      pp = k < 1 ? k * (1.25 - .25 * k) : 1 + .03 * Math.sin(time * 4);
+    ctx.save();
+    ctx.translate(W / 2, cy);
+    ctx.rotate(time * .25);
+    for (var i = 0; i < 12; i++) {
+      ctx.rotate(Math.PI / 6);
+      ctx.fillStyle = 'rgba(255,210,80,' + (i % 2 ? .1 : .18) + ')';
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.lineTo(-34, -H * .5);
+      ctx.lineTo(34, -H * .5);
+      ctx.fill();
+    }
+    ctx.restore();
+    var cc = ['#ffe066', '#ff4f8a', '#4ff5ff', '#8fff6a', '#ff9a3c'];
+    for (var c = 0; c < 46; c++) {
+      var cx = (c * 83 + Math.sin(time * 1.5 + c) * 18) % W,
+        cyy = (c * 137 + overT * (90 + c % 5 * 26)) % (H + 40) - 20;
+      ctx.save();
+      ctx.translate(cx, cyy);
+      ctx.rotate(time * (2 + c % 3) + c);
+      ctx.fillStyle = cc[c % 5];
+      ctx.fillRect(-4, -2.5, 8, 5 * Math.abs(Math.cos(time * 4 + c)) + 1);
+      ctx.restore();
+    }
+    txt('KULEYİ', W / 2, H * .085, 44, '#ffe066');
+    txt('BİTİRDİN!', W / 2, H * .085 + 46, 50, '#fff');
+    drawCup(W / 2 + 62, cy, 1.25 * pp);
+    ctx.save();
+    ctx.translate(W / 2 - 66, cy + 18 - Math.abs(Math.sin(time * 5)) * 12);
+    ctx.scale(2, 2);
+    drawChar(Object.assign({}, CH(), {
+      _lk: 1,
+      look: lookFor(CH())
+    }), {
+      face: 1,
+      t: time,
+      vy: -300
+    });
+    ctx.restore();
+    txt(ZONES.length + ' BÖLÜM · ' + TOPF() + ' KAT', W / 2, H * .47, 22, '#fff');
+    txt('PUAN ' + score, W / 2, H * .47 + 34, 26, '#ffe066');
+    pill(W / 2 - 112, H * .47 + 58, 108, 'coin', '+' + runCoins, '#ffe066');
+    pill(W / 2 + 4, H * .47 + 58, 108, 'gem', '+' + runGems, '#8ff8ff');
+    txt(P.newBest ? 'YENİ REKOR!' : 'REKOR ' + best, W / 2, H * .47 + 114, P.newBest ? 24 : 15, P.newBest ? '#ffe066' : 'rgba(255,255,255,.8)');
+    if (SV.wins > 1) txt(SV.wins + '. kez zirvedesin', W / 2, H * .47 + 142, 15, '#9ef0ff');
+    if (overT > 1) {
+      button(W / 2 - 110, H * .7, 220, 58, 'TEKRAR', '#ff8a1f', 28, startGame);
+      button(W / 2 - 110, H * .7 + 72, 220, 48, 'ANA MENÜ', '#5b3d8f', 20, function () {
+        return go('home');
+      });
+    }
+  }
   function drawOver() {
+    if (P.win) {
+      drawWin();
+      return;
+    }
     ctx.fillStyle = 'rgba(15,8,35,.72)';
     ctx.fillRect(0, 0, W, H);
     txt('DÜŞTÜN!', W / 2, H * .16, 56, '#ff6b6b');

@@ -5012,14 +5012,14 @@ function _iterableToArrayLimit(r, t) { var e = null == r ? null : "undefined" !=
       }
     };
     /* ===== YENI BOLUMLER ===== */
-    var ROT = function ROT(ctx, x, y, a, f) {
+    var rotNew = function rotNew(ctx, x, y, a, f) {
       ctx.save();
       ctx.translate(x, y);
       ctx.rotate(a);
       f();
       ctx.restore();
     };
-    var wallBase = function wallBase(ctx, x, y, w, hh, side, a, b, f) {
+    var wallNew = function wallNew(ctx, x, y, w, hh, side, a, b, f) {
       ctx.save();
       ctx.beginPath();
       ctx.rect(x, y, w, hh);
@@ -5033,8 +5033,8 @@ function _iterableToArrayLimit(r, t) { var e = null == r ? null : "undefined" !=
       ctx.restore();
       edge(ctx, x, y, w, hh, side);
     };
-    var gear = function gear(ctx, x, y, r, n, a, c1, c2, lw) {
-      ROT(ctx, x, y, a, function () {
+    var gearNew = function gearNew(ctx, x, y, r, n, a, c1, c2, lw) {
+      rotNew(ctx, x, y, a, function () {
         ctx.beginPath();
         for (var i = 0; i < n * 4; i++) {
           var an = i / (n * 4) * Math.PI * 2,
@@ -5070,7 +5070,7 @@ function _iterableToArrayLimit(r, t) { var e = null == r ? null : "undefined" !=
             sy = wrapY(h(i + 3) * H, cam, .05, H + 40) - 20,
             r = 5 + h(i + 9) * 5;
           ctx.fillStyle = 'rgba(255,255,255,.5)';
-          ROT(ctx, sx, sy, t * .3 + i, function () {
+          rotNew(ctx, sx, sy, t * .3 + i, function () {
             ctx.beginPath();
             for (var k = 0; k < 10; k++) {
               var a = k * Math.PI / 5,
@@ -5091,7 +5091,7 @@ function _iterableToArrayLimit(r, t) { var e = null == r ? null : "undefined" !=
           ctx.moveTo(px, py);
           ctx.lineTo(px - Math.sin(t * .7 + i * 2) * 14, py - 400);
           ctx.stroke();
-          ROT(ctx, px, py, Math.sin(t * .7 + i * 2) * .18, function () {
+          rotNew(ctx, px, py, Math.sin(t * .7 + i * 2) * .18, function () {
             ctx.fillStyle = ['#ff6b6b', '#ffd23f', '#58c97a'][i];
             RR(ctx, -22, -6, 44, 13, 7);
             ctx.fill();
@@ -5152,7 +5152,7 @@ function _iterableToArrayLimit(r, t) { var e = null == r ? null : "undefined" !=
         }
       },
       wall: function wall(ctx, x, y, w, hh, side, hp, i, t) {
-        wallBase(ctx, x, y, w, hh, side, '#d9a066', '#f7d29b', function () {
+        wallNew(ctx, x, y, w, hh, side, '#d9a066', '#f7d29b', function () {
           var C = ['#ff6b6b', '#ffd23f', '#4fc07a', '#5a9bff', '#c07bff'];
           for (var k = 0; k < 3; k++) {
             ctx.fillStyle = C[Math.floor(h(i * 3 + k + (side > 0 ? 40 : 0)) * 5)];
@@ -5224,7 +5224,7 @@ function _iterableToArrayLimit(r, t) { var e = null == r ? null : "undefined" !=
           g.addColorStop(0, 'rgba(' + s[1] + ',' + (.2 + .14 * bt) + ')');
           g.addColorStop(1, 'rgba(' + s[1] + ',0)');
           ctx.fillStyle = g;
-          ROT(ctx, W * s[0], -10, a, function () {
+          rotNew(ctx, W * s[0], -10, a, function () {
             ctx.beginPath();
             ctx.moveTo(-6, 0);
             ctx.lineTo(6, 0);
@@ -5238,7 +5238,7 @@ function _iterableToArrayLimit(r, t) { var e = null == r ? null : "undefined" !=
           var px = W * [.22, .8, .45][i],
             py = wrapY(120 + i * 270, cam, .08, H + 200) - 100,
             R = [44, 58, 36][i];
-          ROT(ctx, px, py, t * 1.4, function () {
+          rotNew(ctx, px, py, t * 1.4, function () {
             E(ctx, 0, 0, R, R);
             ctx.fillStyle = 'rgba(12,8,20,.9)';
             ctx.fill();
@@ -5275,7 +5275,7 @@ function _iterableToArrayLimit(r, t) { var e = null == r ? null : "undefined" !=
         for (i = 0; i < 9; i++) ctx.fillText(i % 2 ? '\u266A' : '\u266B', h(i) * W + Math.sin(t + i) * 12, H - (h(i + 4) * H + t * 34) % (H + 30) + 20);
       },
       wall: function wall(ctx, x, y, w, hh, side, hp, i, t) {
-        wallBase(ctx, x, y, w, hh, side, '#170d26', '#3a2350', function () {
+        wallNew(ctx, x, y, w, hh, side, '#170d26', '#3a2350', function () {
           var q = h(i * 2.3 + (side > 0 ? 50 : 0)),
             bt = 1 - t % 1.2 / 1.2;
           ctx.strokeStyle = 'rgba(0,0,0,.4)';
@@ -5395,7 +5395,7 @@ function _iterableToArrayLimit(r, t) { var e = null == r ? null : "undefined" !=
           });
           var lx = W * (.35 + .3 * (i % 2)),
             sw = Math.sin(t * 1.4 + i) * .18;
-          ROT(ctx, lx, y + 13, sw, function () {
+          rotNew(ctx, lx, y + 13, sw, function () {
             ctx.strokeStyle = '#2a1a10';
             ctx.lineWidth = 2;
             ctx.beginPath();
@@ -5442,7 +5442,7 @@ function _iterableToArrayLimit(r, t) { var e = null == r ? null : "undefined" !=
         }
       },
       wall: function wall(ctx, x, y, w, hh, side, hp, i, t) {
-        wallBase(ctx, x, y, w, hh, side, '#2c1e15', '#6a4a30', function () {
+        wallNew(ctx, x, y, w, hh, side, '#2c1e15', '#6a4a30', function () {
           for (var k = 0; k < 5; k++) {
             ctx.fillStyle = k % 2 ? 'rgba(0,0,0,.2)' : 'rgba(255,220,170,.1)';
             var yy = y + h(i * 5 + k) * hh;
@@ -5506,7 +5506,7 @@ function _iterableToArrayLimit(r, t) { var e = null == r ? null : "undefined" !=
         ctx.fillStyle = lg(ctx, 0, H, [[0, '#0f2f3f'], [.5, '#1f6a74'], [1, '#bfe8dc']]);
         ctx.fillRect(0, 0, W, H);
         /* donen kaleydoskop */
-        ROT(ctx, W / 2, H * .4, t * .06, function () {
+        rotNew(ctx, W / 2, H * .4, t * .06, function () {
           for (var k = 0; k < 12; k++) {
             ctx.rotate(Math.PI / 6);
             ctx.fillStyle = k % 2 ? 'rgba(255,255,255,.07)' : 'rgba(255,214,130,.09)';
@@ -5625,7 +5625,7 @@ function _iterableToArrayLimit(r, t) { var e = null == r ? null : "undefined" !=
         for (var i = 0; i < 8; i++) {
           var r = 44 + h(i) * 62,
             y = wrapY(i * 190, cam, .05, 1520) - 160;
-          if (y < H + 120) gear(ctx, h(i + 3) * W, y, r, 9 + i % 4, t * (i % 2 ? .22 : -.16), 'rgba(96,84,130,.5)', 'rgba(22,24,54,.6)');
+          if (y < H + 120) gearNew(ctx, h(i + 3) * W, y, r, 9 + i % 4, t * (i % 2 ? .22 : -.16), 'rgba(96,84,130,.5)', 'rgba(22,24,54,.6)');
         }
         /* dev saat */
         var cy = wrapY(H * .36, cam, .07, H + 420) - 60,
@@ -5646,11 +5646,11 @@ function _iterableToArrayLimit(r, t) { var e = null == r ? null : "undefined" !=
         E(ctx, W / 2, cy, R - 7, R - 7);
         ctx.stroke();
         ctx.fillStyle = '#5a3d20';
-        for (i = 0; i < 12; i++) ROT(ctx, W / 2, cy, i * Math.PI / 6, function () {
+        for (i = 0; i < 12; i++) rotNew(ctx, W / 2, cy, i * Math.PI / 6, function () {
           ctx.fillRect(i % 3 ? -2 : -4, -R + 14, i % 3 ? 4 : 8, i % 3 ? 12 : 20);
         });
         [[t * .1, 56, 8], [t * 1.1, 84, 5]].forEach(function (q) {
-          ROT(ctx, W / 2, cy, q[0], function () {
+          rotNew(ctx, W / 2, cy, q[0], function () {
             ctx.beginPath();
             ctx.moveTo(-q[2] / 2, 12);
             ctx.lineTo(0, -q[1]);
@@ -5663,11 +5663,11 @@ function _iterableToArrayLimit(r, t) { var e = null == r ? null : "undefined" !=
         for (i = 0; i < 7; i++) {
           r = 34 + h(i + 20) * 36;
           y = wrapY(i * 220 + 90, cam, .13, 1540) - 120;
-          if (y < H + 90) gear(ctx, i % 2 ? W - 30 + h(i) * 26 : 30 - h(i) * 26, y, r, 10, t * (i % 2 ? -.5 : .5), '#b9833f', '#4a3018', 2.4);
+          if (y < H + 90) gearNew(ctx, i % 2 ? W - 30 + h(i) * 26 : 30 - h(i) * 26, y, r, 10, t * (i % 2 ? -.5 : .5), '#b9833f', '#4a3018', 2.4);
         }
         /* sarkac */
         var pa = Math.sin(t * 1.9) * .42;
-        ROT(ctx, W / 2, -40, pa, function () {
+        rotNew(ctx, W / 2, -40, pa, function () {
           ctx.strokeStyle = 'rgba(232,189,98,.55)';
           ctx.lineWidth = 5;
           ctx.beginPath();
@@ -5683,7 +5683,7 @@ function _iterableToArrayLimit(r, t) { var e = null == r ? null : "undefined" !=
         });
       },
       wall: function wall(ctx, x, y, w, hh, side, hp, i, t) {
-        wallBase(ctx, x, y, w, hh, side, '#2a2140', '#6d5260', function () {
+        wallNew(ctx, x, y, w, hh, side, '#2a2140', '#6d5260', function () {
           ctx.strokeStyle = 'rgba(0,0,0,.3)';
           ctx.lineWidth = 1.6;
           for (var k = 0; k < 4; k++) {
@@ -5691,7 +5691,7 @@ function _iterableToArrayLimit(r, t) { var e = null == r ? null : "undefined" !=
             ctx.strokeRect(x + 15 - (k % 2 ? 9 : 0), y + k * 18, 15, 18);
           }
           var q = h(i * 2.7 + (side > 0 ? 60 : 0));
-          if (q < .55) gear(ctx, x + w / 2, y + hh / 2, 12, 8, t * (i % 2 ? 1 : -1), '#e0a84c', '#4a3018', 2);else if (q < .75) {
+          if (q < .55) gearNew(ctx, x + w / 2, y + hh / 2, 12, 8, t * (i % 2 ? 1 : -1), '#e0a84c', '#4a3018', 2);else if (q < .75) {
             ctx.fillStyle = '#ffe3a0';
             ctx.shadowColor = '#ffc060';
             ctx.shadowBlur = 9;
@@ -11354,8 +11354,7 @@ function _iterableToArrayLimit(r, t) { var e = null == r ? null : "undefined" !=
   });
   var ODDS = [['s', 59.5], ['n', 29], ['d', 9.5], ['e', 1.5], ['m', .5]],
     CHEST = 30,
-    PITY = 20,
-    MPITY = 120;
+    NOPITY = 1;
   var todayStr = function todayStr() {
     var d = new Date();
     return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate();
@@ -11982,10 +11981,8 @@ function _iterableToArrayLimit(r, t) { var e = null == r ? null : "undefined" !=
       var _ref28 = _slicedToArray(_ref27, 2),
         r = _ref28[0],
         p = _ref28[1];
-      txt(RAR[r].n + '  %' + String(p).replace('.', ','), WALL + 140, y + 53 + i * 16, 13, RAR[r].c, 'left');
+      txt(RAR[r].n + '  %' + String(p).replace('.', ','), WALL + 140, y + 58 + i * 20, 15, RAR[r].c, 'left');
     });
-    txt('Efsanevi garantisine: ' + Math.max(1, PITY - SV.pity) + ' sandık', WALL + 140, y + 131, 11, 'rgba(255,255,255,.75)', 'left');
-    txt(SV.owned.includes('c22') ? 'MİTİK kostüm sende!' : 'MİTİK garantisine: ' + Math.max(1, MPITY - (SV.mpity || 0)) + ' sandık', WALL + 140, y + 144, 11, '#ff9ee4', 'left');
     button(WALL + 140, y + 153, W - 2 * WALL - 158, 36, 'AÇ · ' + CHEST, SV.gems >= CHEST ? '#c86bff' : '#5a4a6a', 18, openChest);
     ctx.save();
     ctx.translate(WALL + 140 + (W - 2 * WALL - 158) / 2 + 40, y + 171);
@@ -12113,13 +12110,9 @@ function _iterableToArrayLimit(r, t) { var e = null == r ? null : "undefined" !=
       return;
     }
     SV.gems -= CHEST;
-    SV.pity++;
     var hasM = SV.owned.includes('c22');
-    if (!hasM) SV.mpity = (SV.mpity || 0) + 1;
     var r;
-    if (!hasM && SV.mpity >= MPITY) r = 'm';else if (SV.pity >= PITY) {
-      r = 'e';
-    } else {
+    {
       var v = Math.random() * 100;
       r = 's';
       var _iterator13 = _createForOfIteratorHelper(ODDS),
@@ -12142,8 +12135,6 @@ function _iterableToArrayLimit(r, t) { var e = null == r ? null : "undefined" !=
       }
     }
     if (r === 'm' && hasM) r = 'e';
-    if (r === 'm') SV.mpity = 0;
-    if (r === 'e') SV.pity = 0;
     var pool = COST.filter(function (c) {
       return c.r === r && c.id !== 'c0';
     });
@@ -12617,6 +12608,8 @@ function _iterableToArrayLimit(r, t) { var e = null == r ? null : "undefined" !=
         loopErr = 1;
         window.onerror && window.onerror(e && e.message, '', 0, 0, e);
       }
+      /* bir cizim hatasi ekrani kilitlemesin */
+      cv.width = cv.width;
     }
     requestAnimationFrame(loop);
   }

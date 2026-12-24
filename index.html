@@ -6067,25 +6067,29 @@ function _iterableToArrayLimit(r, t) { var e = null == r ? null : "undefined" !=
     n: 'ŞEHİR',
     br: '#a44a3f'
   }, {
+    k: 'candy',
+    n: 'ŞEKER DİYARI',
+    br: '#ff8fc0'
+  }, {
     k: 'forest',
     n: 'ORMAN',
     br: '#6f7a6a'
   }, {
-    k: 'mushroom',
-    n: 'MANTAR VADİSİ',
-    br: '#6a4aa0'
-  }, {
-    k: 'candy',
-    n: 'ŞEKER DİYARI',
-    br: '#ff8fc0'
+    k: 'sakura',
+    n: 'SAKURA BAHÇESİ',
+    br: '#e86a8a'
   }, {
     k: 'ice',
     n: 'BUZ',
     br: '#bfe9ff'
   }, {
-    k: 'sakura',
-    n: 'SAKURA BAHÇESİ',
-    br: '#e86a8a'
+    k: 'mushroom',
+    n: 'MANTAR VADİSİ',
+    br: '#6a4aa0'
+  }, {
+    k: 'honey',
+    n: 'BAL KOVANI',
+    br: '#e8961c'
   }, {
     k: 'crystal',
     n: 'KRİSTAL MAĞARA',
@@ -6094,10 +6098,6 @@ function _iterableToArrayLimit(r, t) { var e = null == r ? null : "undefined" !=
     k: 'ocean',
     n: 'OKYANUS',
     br: '#2f5d73'
-  }, {
-    k: 'honey',
-    n: 'BAL KOVANI',
-    br: '#e8961c'
   }, {
     k: 'temple',
     n: 'ANTİK TAPINAK',
@@ -6111,13 +6111,13 @@ function _iterableToArrayLimit(r, t) { var e = null == r ? null : "undefined" !=
     n: 'LUNAPARK',
     br: '#e03a4a'
   }, {
-    k: 'lava',
-    n: 'LAV',
-    br: '#3a2424'
-  }, {
     k: 'cyber',
     n: 'NEON ŞEHİR',
     br: '#ff3ad8'
+  }, {
+    k: 'lava',
+    n: 'LAV',
+    br: '#3a2424'
   }, {
     k: 'space',
     n: 'UZAY',
@@ -7118,11 +7118,23 @@ function _iterableToArrayLimit(r, t) { var e = null == r ? null : "undefined" !=
         prevZone = zone;
         zfade = 1;
         zone = nz;
+        var firstTime = zone > Math.floor(SV.maxFloor / PER_ZONE);
         banners.push({
-          t: 2.4,
-          txt: 'BÖLGE ' + (zone + 1) + ' · ' + Z().n,
-          sub: ''
+          t: firstTime ? 3.2 : 2.4,
+          txt: firstTime ? 'YENİ BÖLÜM AÇILDI!' : 'BÖLGE ' + (zone + 1) + ' · ' + Z().n,
+          sub: firstTime ? zone + 1 + ' · ' + Z().n : ''
         });
+        if (firstTime) {
+          var cfc = ['#ffe066', '#ff4f8a', '#4ff5ff', '#8fff6a', '#ff9a3c'];
+          for (var cfi = 0; cfi < 5; cfi++) burst(W * (.15 + cfi * .175), P.y - 60 - cfi % 2 * 40, 18, cfc[cfi], 360, 5);
+          buzz(30);
+          setTimeout(function () {
+            return tone(659, .14, 'triangle', .07);
+          }, 260);
+          setTimeout(function () {
+            return tone(1047, .35, 'triangle', .08);
+          }, 420);
+        }
         tone(523, .15);
         setTimeout(function () {
           return tone(784, .25);
@@ -8297,7 +8309,21 @@ function _iterableToArrayLimit(r, t) { var e = null == r ? null : "undefined" !=
         ctx.stroke();
         ctx.fillStyle = 'rgba(255,255,255,.25)';
         rr(_sx2 + 8, _sy + 4, sw - 16, 5, 3);
-        txt(m % ZONES.length + 1 + ' · ' + nz.n, W / 2, _sy + 21, 17, '#fff');
+        var unseen = m > Math.floor(SV.maxFloor / PER_ZONE);
+        txt(m % ZONES.length + 1 + ' · ' + nz.n, W / 2 + (unseen ? 9 : 0), _sy + 21, 17, '#fff');
+        if (unseen) {
+          ctx.save();
+          ctx.translate(_sx2 + 16, _sy + 21);
+          ctx.fillStyle = '#ffe066';
+          rr(-6, -2, 12, 10, 2);
+          ctx.strokeStyle = '#ffe066';
+          ctx.lineWidth = 2.4;
+          ctx.beginPath();
+          ctx.arc(0, -2, 4, Math.PI, 0);
+          ctx.stroke();
+          ctx.restore();
+          txt('YENİ BÖLÜM', W / 2, _sy - 12, 13, '#ffe066');
+        }
       }
     }
     var _iterator0 = _createForOfIteratorHelper(plats),
@@ -9878,6 +9904,22 @@ function _iterableToArrayLimit(r, t) { var e = null == r ? null : "undefined" !=
     pill(W / 2 - 112, H * .44 + 62, 108, 'coin', '+' + runCoins, '#ffe066');
     pill(W / 2 + 4, H * .44 + 62, 108, 'gem', '+' + runGems, '#8ff8ff');
     txt(P.newBest ? 'YENİ REKOR!' : 'REKOR ' + best, W / 2, H * .44 + 118, P.newBest ? 24 : 15, P.newBest ? '#ffe066' : 'rgba(255,255,255,.8)');
+    var nzi = zoneOf(floorMax) + 1;
+    if (nzi < ZONES.length) {
+      var left = nzi * PER_ZONE - floorMax,
+        nzz = ZONES[nzi],
+        seen = nzi <= Math.floor(SV.maxFloor / PER_ZONE),
+        ny = H * .44 + 156,
+        pul = .85 + .15 * Math.sin(time * 6);
+      ctx.fillStyle = 'rgba(0,0,0,.35)';
+      rr(WALL + 14, ny - 24, W - 2 * WALL - 28, 48, 14);
+      ctx.fillStyle = nzz.br;
+      ctx.globalAlpha = .85;
+      rr(WALL + 14, ny - 26, W - 2 * WALL - 28, 48, 14);
+      ctx.globalAlpha = 1;
+      txt((seen ? 'SIRADAKİ: ' : 'KİLİTLİ: ') + nzz.n, W / 2, ny - 9, 15, '#fff');
+      txt(left <= 5 ? 'KIL PAYI! Sadece ' + left + ' kat kaldı!' : left + ' kat kaldı', W / 2, ny + 10, left <= 5 ? 16 * pul : 13, left <= 5 ? '#ffe066' : 'rgba(255,255,255,.9)');
+    }
     if (overT > 0.6) {
       button(W / 2 - 110, H * .7, 220, 58, 'TEKRAR', '#ff8a1f', 28, startGame);
       button(W / 2 - 110, H * .7 + 72, 220, 48, 'ANA MENÜ', '#5b3d8f', 20, function () {

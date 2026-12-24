@@ -11628,7 +11628,7 @@ function _iterableToArrayLimit(r, t) { var e = null == r ? null : "undefined" !=
       txt('DOKUN VE BAŞLA', W / 2, H * .82, 22, '#fff');
       ctx.globalAlpha = 1;
     }
-    txt('prototip · test sürümü', W / 2, H - 24, 12, 'rgba(255,255,255,.5)');
+    txt('prototip · test sürümü 23', W / 2, H - 24, 12, 'rgba(255,255,255,.5)');
     UI.push({
       x: 0,
       y: 0,
@@ -12613,6 +12613,29 @@ function _iterableToArrayLimit(r, t) { var e = null == r ? null : "undefined" !=
     }
     requestAnimationFrame(loop);
   }
+  /* telefon eski surumu hafizadan acarsa kendini yeniler */
+  var SURUM = '23',
+    surumT = 0;
+  function surumBak() {
+    if (location.protocol !== 'https:' || Date.now() - surumT < 5000) return;
+    surumT = Date.now();
+    fetch('surum.txt?t=' + Date.now(), {
+      cache: 'no-store'
+    }).then(function (q) {
+      return q.ok ? q.text() : '';
+    }).then(function (v) {
+      v = v.trim();
+      if (!/^[0-9]+$/.test(v) || +v <= +SURUM) return;
+      if (state === 'play' || state === 'pause') return;
+      if (location.search === '?s=' + v) return;
+      location.replace(location.pathname + '?s=' + v);
+    })['catch'](function () {});
+  }
+  surumBak();
+  document.addEventListener('visibilitychange', function () {
+    if (!document.hidden) surumBak();
+  });
+  addEventListener('pageshow', surumBak);
   window.__ev = function (c) {
     return eval(c);
   };

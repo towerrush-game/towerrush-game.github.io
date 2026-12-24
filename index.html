@@ -6285,18 +6285,23 @@ function _iterableToArrayLimit(r, t) { var e = null == r ? null : "undefined" !=
     var c = Math.floor(t / 6),
       ph = t - c * 6,
       d = c % 2 ? 1 : -1;
-    if (ph < 1.2) return 0;
-    return d * Math.min(1, (ph - 1.2) / .8) * Math.min(1, (6 - ph) / .8);
+    if (ph < 1.2 || ph > 4.8) return 0;
+    return d * Math.min(1, (ph - 1.2) / .5) * Math.min(1, (4.8 - ph) / .5);
+  }
+  function WINDWARN(t) {
+    var c = Math.floor(t / 6),
+      ph = t - c * 6;
+    return ph >= .5 && ph < 1.2 ? c % 2 ? 1 : -1 : 0;
   }
   var WALLGRACE = .38;
   var SPEC = {
-    forest: ['crack', .3],
+    forest: ['crack', .4],
     mushroom: ['shroom', .4],
     candy: ['jelly', .38],
     crystal: ['pulse', .45],
     honey: ['honey', .45],
     temple: ['bob', .5],
-    haunted: ['vanish', .42],
+    haunted: ['vanish', .5],
     carnival: ['spin', .5],
     cyber: ['blink', .5]
   };
@@ -6304,7 +6309,8 @@ function _iterableToArrayLimit(r, t) { var e = null == r ? null : "undefined" !=
     ocean: .82,
     space: .72,
     honey: .9,
-    ice: .95
+    ice: .95,
+    lava: 1.08
   };
   function blinkOn(p) {
     return (time * .7 + p.ph) % 1 < .62;
@@ -7061,7 +7067,7 @@ function _iterableToArrayLimit(r, t) { var e = null == r ? null : "undefined" !=
       JM = zk === 'space' ? .82 : zk === 'ocean' ? .86 : 1;
     P.vy = -(JUMP + Math.min(sp, MAXV * 1.1) * 0.72) * JM;
     if (p.t === 'shroom') {
-      P.vx = p.kd * Math.max(Math.abs(P.vx), 400);
+      P.vx = p.kd * Math.max(Math.abs(P.vx), 360);
       P.face = p.kd;
       P.vy *= 1.06;
       p.sq = 1;
@@ -7176,7 +7182,17 @@ function _iterableToArrayLimit(r, t) { var e = null == r ? null : "undefined" !=
       var f = (frost ? FRIC * .1 : FRIC) * dt;
       P.vx = Math.abs(P.vx) <= f ? 0 : P.vx - Math.sign(P.vx) * f;
     }
-    if (zk === 'sakura' && !(P.rocket > 0)) P.vx += WINDAT(time) * 430 * dt;
+    if (zk === 'sakura' && !(P.rocket > 0)) {
+      var wnd = WINDAT(time);
+      P.x += wnd * 100 * dt;
+      P.vx += wnd * 260 * dt;
+      var won = Math.abs(wnd) > .05;
+      if (won && !P.windOn) {
+        noise(.9, .05);
+        tone(140, .7, 'sine', .04, .6);
+      }
+      P.windOn = won;
+    }
     var mv = MAXV * (frost ? 1.1 : 1) * (P.dashT > 0 ? 1.45 : 1);
     P.vx = Math.max(-mv, Math.min(mv, P.vx));
     var _iterator7 = _createForOfIteratorHelper(plats),
@@ -7205,9 +7221,9 @@ function _iterableToArrayLimit(r, t) { var e = null == r ? null : "undefined" !=
     try {
       for (_iterator8.s(); !(_step8 = _iterator8.n()).done;) {
         var _p2 = _step8.value;
-        if (_p2.t === 'bob') _p2.y = _p2.y0 + Math.sin(time * 2.2 + _p2.ph) * 12;
+        if (_p2.t === 'bob') _p2.y = _p2.y0 + Math.sin(time * 2 + _p2.ph) * 22;
         if (_p2.t === 'pulse') {
-          _p2.w = _p2.w0 * (.65 + .35 * (.5 + .5 * Math.sin(time * 1.8 + _p2.ph)));
+          _p2.w = _p2.w0 * (.5 + .5 * (.5 + .5 * Math.sin(time * 1.8 + _p2.ph)));
           _p2.x = _p2.cx - _p2.w / 2;
         }
         if (_p2.t === 'spin') {
@@ -8633,6 +8649,48 @@ function _iterableToArrayLimit(r, t) { var e = null == r ? null : "undefined" !=
         ctx.fillStyle = ready ? '#ffe066' : 'rgba(255,255,255,.25)';
         ell(W - WALL - 26, H - 34, 17, 17, 0, 1, 0);
         txt('S', W - WALL - 26, H - 33, 18, ready ? '#2a1640' : 'rgba(255,255,255,.6)');
+      }
+      if (Z().k === 'sakura') {
+        var wv = WINDAT(time),
+          ww = WINDWARN(time),
+          wd = wv ? (wv > 0 ? 1 : -1) : ww;
+        if (Math.abs(wv) > .02) {
+          ctx.strokeStyle = 'rgba(255,255,255,' + (.55 * Math.abs(wv)) + ')';
+          ctx.lineWidth = 2;
+          ctx.lineCap = 'round';
+          for (var wl = 0; wl < 12; wl++) {
+            var wy = (wl * 73 + 40) % H,
+              wlen = 40 + wl % 3 * 25,
+              wx = ((wl * 97 + time * 520 * wd) % (W + 200) + W + 200) % (W + 200) - 100;
+            ctx.beginPath();
+            ctx.moveTo(wx, wy);
+            ctx.lineTo(wx - wd * wlen, wy);
+            ctx.stroke();
+          }
+        }
+        if (wd) {
+          var wa = ww ? .55 + .45 * Math.abs(Math.sin(time * 12)) : 1;
+          ctx.globalAlpha = wa;
+          ctx.fillStyle = 'rgba(20,10,30,.55)';
+          rr(W / 2 - 62, 74, 124, 30, 15);
+          txt('RÜZGÂR', W / 2 - wd * 14, 89, 15, '#fff');
+          ctx.save();
+          ctx.translate(W / 2 + wd * 40, 89);
+          ctx.scale(wd, 1);
+          ctx.fillStyle = '#ffb7cf';
+          ctx.beginPath();
+          ctx.moveTo(-9, -6);
+          ctx.lineTo(3, -6);
+          ctx.lineTo(3, -11);
+          ctx.lineTo(13, 0);
+          ctx.lineTo(3, 11);
+          ctx.lineTo(3, 6);
+          ctx.lineTo(-9, 6);
+          ctx.closePath();
+          ctx.fill();
+          ctx.restore();
+          ctx.globalAlpha = 1;
+        }
       }
       var b = banners[0];
       if (b) {

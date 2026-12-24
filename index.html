@@ -6295,6 +6295,22 @@ function _iterableToArrayLimit(r, t) { var e = null == r ? null : "undefined" !=
   }
   var WALLGRACE = .38;
   var STICKT = .3;
+  /* zorluk tablosu: bolum basina kule hizi, platform genisligi, ozel zemin orani, duvar sekme gucu */
+  var DIF = {
+    spd: [50, 60, 70, 80, 88, 97, 94, 110, 92, 122, 128, 140, 138, 164, 132],
+    wid: [165, 159, 153, 147, 141, 135, 130, 122, 122, 112, 108, 102, 104, 98, 98],
+    sp: [0, .38, .4, 0, 0, .4, .5, .45, 0, .5, .47, .5, .36, 0, .4],
+    kick: [1, 1, 1, .97, .95, .93, .9, .88, .86, .85, .82, .8, .8, .78, .66]
+  };
+  var DZ = function DZ(k, z) {
+    return DIF[k][Math.max(0, Math.min(14, z))];
+  };
+  function towerSpeed() {
+    var f = Math.min(14, floorMax / PER_ZONE),
+      a = Math.floor(f);
+    return DZ('spd', a) + (DZ('spd', a + 1) - DZ('spd', a)) * (f - a);
+  }
+  var ROCKT = .8;
   var SPEC = {
     forest: ['crack', .4],
     mushroom: ['shroom', .4],
@@ -6304,14 +6320,8 @@ function _iterableToArrayLimit(r, t) { var e = null == r ? null : "undefined" !=
     temple: ['bob', .5],
     haunted: ['vanish', .5],
     carnival: ['spin', .5],
-    cyber: ['blink', .5]
-  };
-  var ZM = {
-    ocean: .82,
-    space: .72,
-    honey: .9,
-    ice: .95,
-    lava: 1.08
+    cyber: ['blink', .5],
+    space: ['move', .5]
   };
   function blinkOn(p) {
     return (time * .7 + p.ph) % 1 < .62;
@@ -6389,14 +6399,14 @@ function _iterableToArrayLimit(r, t) { var e = null == r ? null : "undefined" !=
       sq: 0
     };
     var z = zoneOf(i);
-    var w = Math.max(80, 165 - z * 6 - rnd(0, 40));
-    if (i % 10 === 0) w = Math.max(w, 150);
+    var w = Math.max(60, DZ('wid', z) - rnd(0, 40));
+    if (i % 10 === 0) w = Math.max(w, 150 - Math.min(14, z) * 3.5);
     var x = WALL + rnd(0, inner - w);
     var t = 'norm';
     var r = Math.random(),
       k = ZONES[z % ZONES.length].k,
       base = Math.min(.22, z * .03);
-    if (i % 10 !== 0 && SPEC[k] && r < SPEC[k][1]) t = SPEC[k][0];
+    if (i % 10 !== 0 && SPEC[k] && r < DZ('sp', z)) t = SPEC[k][0];
     var p = {
       i: i,
       y: y,
@@ -6429,7 +6439,7 @@ function _iterableToArrayLimit(r, t) { var e = null == r ? null : "undefined" !=
     }
     if (t === 'move') {
       p.dir = Math.random() < .5 ? -1 : 1;
-      p.sp = (k === 'cyber' ? 85 : 50) + z * 12;
+      p.sp = rnd(45, 80);
     }
     spawnItems(p, z);
     return p;
@@ -6437,7 +6447,7 @@ function _iterableToArrayLimit(r, t) { var e = null == r ? null : "undefined" !=
   function spawnItems(p, z) {
     if (p.i < 2) return;
     var r = Math.random();
-    if (p.i > 8 && r < .045) {
+    if (p.i > 8 && r < .04 - Math.min(14, z) * .0014) {
       items.push({
         x: p.x + p.w / 2,
         y: p.y - 34,
@@ -6662,7 +6672,7 @@ function _iterableToArrayLimit(r, t) { var e = null == r ? null : "undefined" !=
             buzz(5);
           } else {
             if (q.t === 'rocket') {
-              P.rocket = 1.5;
+              P.rocket = ROCKT;
               P.vy = -1250;
             } else if (q.t === 'shield') P.shield = true;else P.magnet = 9;
             burst(q.x, q.y, 20, q.t === 'rocket' ? '#ff7a1a' : q.t === 'shield' ? '#7fe8ff' : '#ff4f8a', 260, 5);
@@ -7010,7 +7020,8 @@ function _iterableToArrayLimit(r, t) { var e = null == r ? null : "undefined" !=
       P.wallSide = side;
       var e = Math.max(sp, 320);
       P.vx = -Math.sign(P.vx) * e * 0.8;
-      P.vy = Math.min(P.vy, -(420 + e * 0.55));
+      P.kicks = (P.kicks || 0) + 1;
+      P.vy = Math.min(P.vy, -(420 + e * 0.55) * DZ('kick', zone) * (P.kicks === 1 ? 1 : P.kicks === 2 ? .7 : .4));
       var nh = id === 'shade' ? hp : hp - 1;
       walls[k] = nh;
       P.flipT = .6;
@@ -7059,6 +7070,7 @@ function _iterableToArrayLimit(r, t) { var e = null == r ? null : "undefined" !=
   function land(p) {
     P.y = p.y - R;
     P.lastWall = 0;
+    P.kicks = 0;
     var sp = Math.abs(P.vx),
       zk = Z().k,
       JM = zk === 'space' ? .82 : zk === 'ocean' ? .86 : 1;
@@ -7340,7 +7352,7 @@ function _iterableToArrayLimit(r, t) { var e = null == r ? null : "undefined" !=
     });
     var target = P.y - H * 0.42;
     if (target < cam) cam += (target - cam) * Math.min(1, dt * (P.rocket > 0 ? 10 : 6));
-    if (scrollOn && !(P.rocket > 0)) cam -= Math.min(300, Math.min(175, 45 + zone * 5.5 + floorMax * 0.13) * (ZM[zk] || 1)) * dt;
+    if (scrollOn && !(P.rocket > 0)) cam -= towerSpeed() * dt;
     gen();
     fx(dt);
     score = floorMax * 10 + bonus;
@@ -8680,7 +8692,7 @@ function _iterableToArrayLimit(r, t) { var e = null == r ? null : "undefined" !=
       ctx.fill();
       txt(String(runCoins), WALL + 36, 63, 17, '#ffe066', 'left');
       var py0 = 86;
-      [['rocket', P.rocket / 1.5, '#ff7a1a'], ['magnet', P.magnet / 9, '#ff4f8a']].forEach(function (_ref23) {
+      [['rocket', P.rocket / ROCKT, '#ff7a1a'], ['magnet', P.magnet / 9, '#ff4f8a']].forEach(function (_ref23) {
         var _ref24 = _slicedToArray(_ref23, 3),
           n = _ref24[0],
           v = _ref24[1],
@@ -9974,7 +9986,7 @@ function _iterableToArrayLimit(r, t) { var e = null == r ? null : "undefined" !=
       carnival: 'Platformlar daire çizerek döner',
       lava: 'Aşağıda lav var · kule hızlı kayar',
       cyber: 'Neon platformlar yanıp söner',
-      space: 'Az yer çekimi · uzun zıplarsın'
+      space: 'Az yer çekimi · platformlar süzülür'
     };
 
     var reached = Math.floor(SV.maxFloor / PER_ZONE),

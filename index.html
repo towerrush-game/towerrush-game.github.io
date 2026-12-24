@@ -7180,12 +7180,22 @@ function _iterableToArrayLimit(r, t) { var e = null == r ? null : "undefined" !=
       P.face = inp;
     } else {
       var f = (frost ? FRIC * .1 : FRIC) * dt;
+      if (zk === 'sakura' && Math.abs(WINDAT(time)) > .05) f *= .08;
       P.vx = Math.abs(P.vx) <= f ? 0 : P.vx - Math.sign(P.vx) * f;
     }
     if (zk === 'sakura' && !(P.rocket > 0)) {
       var wnd = WINDAT(time);
-      P.x += wnd * 100 * dt;
-      P.vx += wnd * 260 * dt;
+      if (inp) P.vx += wnd * 750 * dt;else P.vx += (wnd * 210 - P.vx) * Math.min(1, dt * 3.5);
+      P.x += wnd * 35 * dt;
+      if (Math.abs(wnd) > .3 && Math.random() < .5) parts.push({
+        x: P.x - wnd * 18,
+        y: P.y + rnd(-14, 14),
+        vx: -wnd * rnd(60, 140),
+        vy: rnd(-30, 30),
+        l: rnd(.2, .4),
+        c: Math.random() < .5 ? '#ffffff' : '#ffb7cf',
+        s: rnd(2, 3.5)
+      });
       var won = Math.abs(wnd) > .05;
       if (won && !P.windOn) {
         noise(.9, .05);

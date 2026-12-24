@@ -8368,9 +8368,9 @@ function _iterableToArrayLimit(r, t) { var e = null == r ? null : "undefined" !=
   var STICKT = .3;
   /* zorluk tablosu: bolum basina kule hizi, platform genisligi, ozel zemin orani, duvar sekme gucu */
   var DIF = {
-    spd: [50, 60, 70, 80, 88, 96, 97, 95, 110, 87, 112, 121, 127, 137, 118, 137, 136, 160, 146, 133],
+    spd: [50, 60, 70, 80, 82, 102, 97, 82, 108, 79, 119, 130, 128, 131, 137, 119, 156, 160, 168, 135],
     wid: [165, 159, 153, 147, 141, 136, 134, 130, 123, 122, 118, 112, 108, 103, 108, 104, 98, 98, 98, 98],
-    sp: [0, .38, .4, 0, 0, .4, .45, .5, .47, 0, .45, .5, .47, .5, 0, .36, 0, 0, .5, .4],
+    sp: [0, .38, .4, 0, 0, .4, .45, .5, .47, 0, .45, .5, .47, .5, 0, .31, 0, 0, .5, .4],
     kick: [1, 1, 1, .97, .95, .94, .92, .9, .88, .87, .85, .85, .82, .8, .8, .8, .8, .78, .72, .66]
   };
   var DZ = function DZ(k, z) {
@@ -11628,7 +11628,7 @@ function _iterableToArrayLimit(r, t) { var e = null == r ? null : "undefined" !=
       txt('DOKUN VE BAŞLA', W / 2, H * .82, 22, '#fff');
       ctx.globalAlpha = 1;
     }
-    txt('prototip · test sürümü 24', W / 2, H - 24, 12, 'rgba(255,255,255,.5)');
+    txt('prototip · test sürümü 25', W / 2, H - 24, 12, 'rgba(255,255,255,.5)');
     UI.push({
       x: 0,
       y: 0,
@@ -12614,7 +12614,7 @@ function _iterableToArrayLimit(r, t) { var e = null == r ? null : "undefined" !=
     requestAnimationFrame(loop);
   }
   /* telefon eski surumu hafizadan acarsa kendini yeniler */
-  var SURUM = '24',
+  var SURUM = '25',
     surumT = 0;
   function surumBak() {
     if (typeof fetch !== 'function' || location.protocol !== 'https:' || Date.now() - surumT < 5000) return;

@@ -6590,10 +6590,10 @@ function _iterableToArrayLimit(r, t) { var e = null == r ? null : "undefined" !=
         ctx.fillStyle = '#7a3a4a';
         ctx.fillRect(-20, tb - 20, W + 40, 600);
         for (var k = 0; k < 4; k++) tree(ctx, (k + .2 + h(k) * .4) * W / 3.4, tb - 18, 1.1 + h(k + 2) * .4, '#4a2430', '#ffb7cf', '#ff8fb5', k * 9);
-        var wd = WINDAT(t);
+        var wd = windDrift(t);
         for (var p = 0; p < 34; p++) {
           var yy = ((h(p) * H + t * 30 * (.6 + h(p + 1)) + cam * .2) % H + H) % H,
-            xx = ((h(p + 2) * W * 1.4 + t * (20 + 90 * Math.abs(wd)) * (wd >= 0 ? 1 : -1) * (.6 + h(p + 4))) % (W * 1.4) + W * 1.4) % (W * 1.4) - W * .2;
+            xx = ((h(p + 2) * W * 1.4 + wd * (.6 + h(p + 4))) % (W * 1.4) + W * 1.4) % (W * 1.4) - W * .2;
           petal(ctx, xx, yy, 3 + h(p) * 2.5, t * 2 + p, p % 3 ? '#ffb7cf' : '#fff0f5');
         }
       },
@@ -8156,41 +8156,37 @@ function _iterableToArrayLimit(r, t) { var e = null == r ? null : "undefined" !=
     n: 'SAKURA BAHÇESİ',
     br: '#e86a8a'
   }, {
+    k: 'crystal',
+    n: 'KRİSTAL MAĞARA',
+    br: '#7f6bff'
+  }, {
     k: 'ice',
     n: 'BUZ',
     br: '#bfe9ff'
-  }, {
-    k: 'mushroom',
-    n: 'MANTAR VADİSİ',
-    br: '#6a4aa0'
-  }, {
-    k: 'toy',
-    n: 'OYUNCAK ODASI',
-    br: '#e2a24a'
   }, {
     k: 'honey',
     n: 'BAL KOVANI',
     br: '#e8961c'
   }, {
-    k: 'crystal',
-    n: 'KRİSTAL MAĞARA',
-    br: '#7f6bff'
+    k: 'mushroom',
+    n: 'MANTAR VADİSİ',
+    br: '#6a4aa0'
   }, {
     k: 'ocean',
     n: 'OKYANUS',
     br: '#2f5d73'
   }, {
-    k: 'studio',
-    n: 'MÜZİK STÜDYOSU',
-    br: '#8a3a8c'
+    k: 'toy',
+    n: 'OYUNCAK ODASI',
+    br: '#e2a24a'
   }, {
     k: 'temple',
     n: 'ANTİK TAPINAK',
     br: '#c9a46a'
   }, {
-    k: 'haunted',
-    n: 'PERİLİ GECE',
-    br: '#5a4a7a'
+    k: 'studio',
+    n: 'MÜZİK STÜDYOSU',
+    br: '#8a3a8c'
   }, {
     k: 'carnival',
     n: 'LUNAPARK',
@@ -8200,21 +8196,25 @@ function _iterableToArrayLimit(r, t) { var e = null == r ? null : "undefined" !=
     n: 'MADEN',
     br: '#7d5130'
   }, {
-    k: 'cyber',
-    n: 'NEON ŞEHİR',
-    br: '#ff3ad8'
+    k: 'haunted',
+    n: 'PERİLİ GECE',
+    br: '#5a4a7a'
   }, {
     k: 'mirror',
     n: 'AYNA SARAYI',
     br: '#3fa3a4'
   }, {
-    k: 'lava',
-    n: 'LAV',
-    br: '#3a2424'
+    k: 'cyber',
+    n: 'NEON ŞEHİR',
+    br: '#ff3ad8'
   }, {
     k: 'clock',
     n: 'SAAT KULESİ',
     br: '#b07a38'
+  }, {
+    k: 'lava',
+    n: 'LAV',
+    br: '#3a2424'
   }, {
     k: 'space',
     n: 'UZAY',
@@ -8378,25 +8378,84 @@ function _iterableToArrayLimit(r, t) { var e = null == r ? null : "undefined" !=
   var rnd = function rnd(a, b) {
     return a + Math.random() * (b - a);
   };
+  /* rastgele zamanli olaylar (ruzgar, lav): t aninin hep ayni cevabi vermesi icin liste */
+  function evAt(L, t, g0, g1, d0, d1) {
+    if (!L.length || t < L[0].a - 12 || t > L[L.length - 1].b + 30) {
+      L.length = 0;
+      var a0 = t + rnd(g0, g1);
+      L.push({ a: a0, b: a0 + rnd(d0, d1), d: Math.random() < .5 ? -1 : 1, h: Math.random() });
+    }
+    while (L[L.length - 1].b < t + 6) {
+      var a1 = L[L.length - 1].b + rnd(g0, g1);
+      L.push({ a: a1, b: a1 + rnd(d0, d1), d: Math.random() < .5 ? -1 : 1, h: Math.random() });
+    }
+    if (L.length > 40) L.splice(0, 20);
+    for (var i = 0; i < L.length; i++) if (t < L[i].b) return L[i];
+    return L[L.length - 1];
+  }
+  var WINDL = [], LAVAL = [], WDRIFT = 0, WDT = 0, LAVAR = 0;
+  function windNow(t) { return evAt(WINDL, t, 1.5, 4.4, 2.4, 4.2); }
   function WINDAT(t) {
-    var c = Math.floor(t / 6),
-      ph = t - c * 6,
-      d = c % 2 ? 1 : -1;
-    if (ph < 1.2 || ph > 4.8) return 0;
-    return d * Math.min(1, (ph - 1.2) / .5) * Math.min(1, (4.8 - ph) / .5);
+    var e = windNow(t);
+    if (t < e.a || t > e.b) return 0;
+    return e.d * Math.min(1, (t - e.a) / .5) * Math.min(1, (e.b - t) / .5);
   }
   function WINDWARN(t) {
-    var c = Math.floor(t / 6),
-      ph = t - c * 6;
-    return ph >= .5 && ph < 1.2 ? c % 2 ? 1 : -1 : 0;
+    var e = windNow(t);
+    return t < e.a && t >= e.a - .7 ? e.d : 0;
+  }
+  function windDrift(t) {
+    WDRIFT += (16 + 105 * WINDAT(t)) * Math.max(0, Math.min(.1, t - WDT));
+    WDT = t;
+    return WDRIFT;
+  }
+  /* lav kabarmasi: uyari 1.2 sn, yukselis, bekleme, cekilis */
+  function lavaNow(t) { return evAt(LAVAL, t, 4.5, 8.5, 2.8, 3.4); }
+  function lavaUp(t) {
+    var e = lavaNow(t);
+    if (t < e.a || t > e.b) return 0;
+    var k = Math.min(1, (t - e.a) / .9) * Math.min(1, (e.b - t) / 1.1);
+    return (85 + 55 * e.h) * k * k * (3 - 2 * k);
+  }
+  function lavaWarn(t) {
+    var e = lavaNow(t);
+    return t < e.a && t >= e.a - 1.2 ? 1 - (e.a - t) / 1.2 : 0;
+  }
+  /* tapinak tasi: dur, titre, kut diye in, yavasca cik */
+  var BOBT = 3.8;
+  function bobC(p, t) { return ((t + p.ph) % BOBT + BOBT) % BOBT; }
+  function bobY(p, t) {
+    var c = bobC(p, t), k = c < 2 ? 0 : c < 2.12 ? (c - 2) / .12 : c < 2.6 ? 1 : 1 - (c - 2.6) / 1.2;
+    if (c >= 2.6) k = k * k * (3 - 2 * k);
+    return p.y0 - 10 + 42 * k;
+  }
+  /* lunapark: bazilari yavaslar, durur, ters doner */
+  function spinA(p, t) {
+    if (!p.rv) return t * 1.5 * p.sd + p.ph;
+    return p.ph + p.sd * 3.6 * Math.asin(.96 * Math.sin(t * .698 + p.ph)) / 1.287;
+  }
+  /* perili: soluk platform baska yere isinlanir */
+  function ghostPuff(p) {
+    for (var i = 0; i < 9; i++) parts.push({ x: p.x + rnd(0, p.w), y: p.y + rnd(-4, 10), vx: rnd(-40, 40), vy: rnd(-90, -10), l: rnd(.25, .5), c: i % 2 ? '#c9b6ff' : '#8ff0d8', s: rnd(2, 4) });
+  }
+  function ghostMove(p) {
+    var lo = WALL, hi = W - WALL - p.w, d = rnd(60, 125) * (Math.random() < .5 ? -1 : 1);
+    ghostPuff(p);
+    if (p.x + d < lo || p.x + d > hi) d = -d;
+    p.x = Math.max(lo, Math.min(hi, p.x + d));
+    p.y = p.y0 + (Math.random() < .4 ? GAP * .45 : 0);
+    p.tp = rnd(2.2, 3.8);
+    p.born = .25;
+    ghostPuff(p);
+    if (Math.abs(p.y - P.y) < 260) tone(620, .16, 'sine', .035, .5);
   }
   var WALLGRACE = .38;
   var STICKT = .3;
   /* zorluk tablosu: bolum basina kule hizi, platform genisligi, ozel zemin orani, duvar sekme gucu */
   var DIF = {
-    spd: [52, 68, 79, 90, 93, 115, 111, 87, 122, 89, 133, 147, 134, 138, 144, 121, 164, 168, 176, 142],
+    spd: [52, 68, 79, 107, 114, 94, 64, 125, 76, 125, 138, 131, 140, 150, 133, 182, 121, 165, 163, 139],
     wid: [165, 151, 142, 136, 126, 121, 119, 115, 108, 107, 103, 97, 93, 93, 98, 94, 88, 88, 88, 88],
-    sp: [0, .38, .4, 0, 0, .4, .45, .5, .47, 0, .45, .5, .47, .5, 0, .31, 0, 0, .5, .4],
+    sp: [0, 0.38, 0.4, 0, 0.47, 0, 0.5, 0.4, 0, 0.45, 0.5, 0.45, 0.5, 0, 0.47, 0, 0.31, 0.5, 0, 0.4],
     item: .6,
     kick: [1, 1, 1, .97, .95, .94, .92, .9, .88, .87, .85, .85, .82, .8, .8, .8, .8, .78, .72, .66]
   };
@@ -8471,6 +8530,8 @@ function _iterableToArrayLimit(r, t) { var e = null == r ? null : "undefined" !=
     trail = [];
     cam = -H + 130;
     shake = 0;
+    WINDL.length = LAVAL.length = 0;
+    LAVAR = 0;
     floorMax = 0;
     lastFloor = 0;
     combo = null;
@@ -8530,7 +8591,12 @@ function _iterableToArrayLimit(r, t) { var e = null == r ? null : "undefined" !=
     };
     if (t === 'bob') {
       p.y0 = y;
-      p.ph = rnd(0, 6.28);
+      p.ph = rnd(0, BOBT);
+    }
+    if (t === 'vanish') {
+      p.y0 = y;
+      p.tp = rnd(1.6, 3.6);
+      p.born = 0;
     }
     if (t === 'shroom') p.kd = Math.random() < .5 ? -1 : 1;
     if (t === 'pulse') {
@@ -8551,6 +8617,7 @@ function _iterableToArrayLimit(r, t) { var e = null == r ? null : "undefined" !=
       p.rad = rad;
       p.ph = rnd(0, 6.28);
       p.sd = Math.random() < .5 ? -1 : 1;
+      p.rv = Math.random() < .5;
     }
     if (t === 'move') {
       p.dir = Math.random() < .5 ? -1 : 1;
@@ -9298,8 +9365,8 @@ function _iterableToArrayLimit(r, t) { var e = null == r ? null : "undefined" !=
       burst(p.x + p.w / 2, p.y + 6, 14, '#c98b5a', 160, 4);
       sfx('crumble');
     }
-    if (p.t === 'vanish' && p.fade < 0) {
-      p.fade = .55;
+    if (p.t === 'vanish' && p.tp > .3) {
+      p.tp = .3;
       sfx('vanish');
     }
     if (p.i > floorMax) {
@@ -9399,8 +9466,12 @@ function _iterableToArrayLimit(r, t) { var e = null == r ? null : "undefined" !=
         var _p = _step7.value;
         if (_p.sq > 0) _p.sq = Math.max(0, _p.sq - dt * 3);
         if (_p.t === 'seesaw') {
-          _p.tv += (-_p.tilt * 52 - _p.tv * 3.4) * dt;
-          _p.tilt = Math.max(-.5, Math.min(.5, _p.tilt + _p.tv * dt));
+          _p.tv += (-_p.tilt * 36 - _p.tv * 1.5) * dt;
+          _p.tilt += _p.tv * dt;
+          if (Math.abs(_p.tilt) > .5) {
+            _p.tilt = .5 * Math.sign(_p.tilt);
+            _p.tv *= -.25;
+          }
         }
         if (_p.fade >= 0) {
           _p.fade -= dt;
@@ -9422,13 +9493,30 @@ function _iterableToArrayLimit(r, t) { var e = null == r ? null : "undefined" !=
     try {
       for (_iterator8.s(); !(_step8 = _iterator8.n()).done;) {
         var _p2 = _step8.value;
-        if (_p2.t === 'bob') _p2.y = _p2.y0 + Math.sin(time * 2 + _p2.ph) * 22;
+        if (_p2.t === 'bob') {
+          var _bc = bobC(_p2, time), _by = _p2.y - cam;
+          _p2.y = bobY(_p2, time);
+          if (_by > -20 && _by < H + 20) {
+            if (_bc > 1.45 && _bc < 2 && Math.random() < .25) parts.push({ x: _p2.x + rnd(0, _p2.w), y: _p2.y + 16, vx: rnd(-12, 12), vy: rnd(20, 70), l: rnd(.3, .5), c: Math.random() < .5 ? '#d9c08a' : '#a88c5a', s: rnd(2, 3.5) });
+            if (_bc >= 2.12 && _bc - dt < 2.12) {
+              burst(_p2.x + _p2.w / 2, _p2.y + 12, 8, '#d9c08a', 130, 3);
+              if (Math.abs(_p2.y - P.y) < 220) tone(85, .16, 'sine', .09, .5);
+            }
+          }
+        }
+        if (_p2.t === 'vanish') {
+          if (_p2.born > 0) _p2.born -= dt;
+          if (_p2.y > cam - 40) {
+            _p2.tp -= dt;
+            if (_p2.tp <= 0) ghostMove(_p2);
+          }
+        }
         if (_p2.t === 'pulse') {
           _p2.w = _p2.w0 * (.5 + .5 * (.5 + .5 * Math.sin(time * 1.8 + _p2.ph)));
           _p2.x = _p2.cx - _p2.w / 2;
         }
         if (_p2.t === 'spin') {
-          var _an = time * 1.5 * _p2.sd + _p2.ph;
+          var _an = spinA(_p2, time);
           _p2.x = _p2.x0 + Math.cos(_an) * _p2.rad;
           _p2.y = _p2.y0 + Math.sin(_an) * 12;
         }
@@ -9539,7 +9627,20 @@ function _iterableToArrayLimit(r, t) { var e = null == r ? null : "undefined" !=
     gen();
     fx(dt);
     score = floorMax * 10 + bonus;
-    var deathY = cam + H - (zk === 'lava' ? 26 : 0);
+    if (zk === 'lava' && state === 'play') {
+      var _lw = lavaWarn(time), _lu = lavaUp(time);
+      if (_lw > 0) {
+        shake = Math.max(shake, 1.2 + 1.8 * _lw);
+        if (!P.lavW) {
+          P.lavW = 1;
+          tone(55, 1.2, 'sawtooth', .05, 1.6);
+          buzz(40);
+        }
+      } else P.lavW = 0;
+      if (_lu > 0 && Math.random() < .3) parts.push({ x: rnd(WALL, W - WALL), y: cam + H - 24 - LAVAR, vx: rnd(-30, 30), vy: rnd(-260, -120), l: rnd(.3, .6), c: Math.random() < .5 ? '#ffd23f' : '#ff7a1a', s: rnd(2, 5) });
+      LAVAR += (_lu - LAVAR) * Math.min(1, dt * 12);
+    } else LAVAR = 0;
+    var deathY = cam + H - (zk === 'lava' ? 26 + LAVAR : 0);
     if (P.y - R > deathY) {
       if (P.shield) {
         P.shield = false;
@@ -10769,11 +10870,12 @@ function _iterableToArrayLimit(r, t) { var e = null == r ? null : "undefined" !=
         if (p.gone) continue;
         var pk = ZONES[Math.min(ZONES.length - 1, zoneOf(p.i))].k;
         ctx.save();
-        if (p.fade >= 0) ctx.globalAlpha = Math.max(0, p.fade / .55);else if (p.t === 'vanish') ctx.globalAlpha = .78 + .18 * Math.sin(time * 4 + p.i);else if (p.t === 'blink') ctx.globalAlpha = blinkOn(p) ? (time * .7 + p.ph) % 1 > .5 ? .55 + .45 * Math.abs(Math.sin(time * 30)) : 1 : .16;
-        ctx.translate(p.x, p.y + p.dy);
+        if (p.fade >= 0) ctx.globalAlpha = Math.max(0, p.fade / .55);else if (p.t === 'vanish') ctx.globalAlpha = p.tp < .6 ? .2 + .35 * Math.abs(Math.sin(time * 26)) : p.born > 0 ? .78 * (1 - p.born / .25) : .7 + .14 * Math.sin(time * 4 + p.i);else if (p.t === 'blink') ctx.globalAlpha = blinkOn(p) ? (time * .7 + p.ph) % 1 > .5 ? .55 + .45 * Math.abs(Math.sin(time * 30)) : 1 : .16;
+        var _shk = p.t === 'bob' ? bobC(p, time) : 0;
+        ctx.translate(p.x + (_shk > 1.45 && _shk < 2 ? Math.sin(time * 70) * 2.2 : p.t === 'vanish' && p.tp < .6 ? Math.sin(time * 60) * 1.8 : 0), p.y + p.dy);
         if (p.t === 'seesaw') {
           ctx.translate(p.w / 2, 6);
-          ctx.rotate(p.tilt + .055 * Math.sin(time * 2.3 + p.i * 1.7));
+          ctx.rotate(p.tilt + .14 * Math.sin(time * 2.3 + p.i * 1.7));
           ctx.translate(-p.w / 2, -6);
         }
         if (p.drop) ctx.rotate(Math.min(.4, p.dy * .003) * (p.i % 2 ? 1 : -1));
@@ -10999,13 +11101,21 @@ function _iterableToArrayLimit(r, t) { var e = null == r ? null : "undefined" !=
     drawDark();
     drawClk();
     if (state === 'play' && z.k === 'lava') {
-      var ly = H - 24;
+      var ly = H - 24 - LAVAR,
+        lwn = lavaWarn(time);
+      if (lwn > 0) {
+        var lgw = ctx.createLinearGradient(0, H - 190, 0, H);
+        lgw.addColorStop(0, 'rgba(255,120,20,0)');
+        lgw.addColorStop(1, 'rgba(255,140,30,' + lwn * (.45 + .25 * Math.sin(time * 18)) + ')');
+        ctx.fillStyle = lgw;
+        ctx.fillRect(0, H - 190, W, 190);
+      }
       var _g = ctx.createLinearGradient(0, ly - 30, 0, H);
       _g.addColorStop(0, 'rgba(255,90,20,0)');
       _g.addColorStop(.4, 'rgba(255,110,30,.5)');
       _g.addColorStop(1, 'rgba(255,60,10,.9)');
       ctx.fillStyle = _g;
-      ctx.fillRect(0, ly - 30, W, 54);
+      ctx.fillRect(0, ly - 30, W, H - ly + 30);
       ctx.fillStyle = '#ff5a1a';
       ctx.beginPath();
       ctx.moveTo(0, H);
@@ -11021,7 +11131,7 @@ function _iterableToArrayLimit(r, t) { var e = null == r ? null : "undefined" !=
       }
     }
     if (state === 'play') {
-      var d = cam + H - P.y;
+      var d = cam + H - LAVAR - P.y;
       if (d < 170) {
         var a = (1 - d / 170) * .55,
           vg = ctx.createLinearGradient(0, H - 160, 0, H);
@@ -11655,7 +11765,7 @@ function _iterableToArrayLimit(r, t) { var e = null == r ? null : "undefined" !=
       txt('DOKUN VE BAŞLA', W / 2, H * .82, 22, '#fff');
       ctx.globalAlpha = 1;
     }
-    txt('prototip · test sürümü 26', W / 2, H - 24, 12, 'rgba(255,255,255,.5)');
+    txt('prototip · test sürümü 27', W / 2, H - 24, 12, 'rgba(255,255,255,.5)');
     UI.push({
       x: 0,
       y: 0,
@@ -12369,7 +12479,7 @@ function _iterableToArrayLimit(r, t) { var e = null == r ? null : "undefined" !=
       mushroom: 'Eğik mantarlar seni yana fırlatır',
       candy: 'Jöle platformlar yükseğe zıplatır',
       ice: 'Kaygan zemin · geç durursun',
-      sakura: 'Rüzgâr ara ara seni yana iter',
+      sakura: 'Rüzgârın ne zaman, nereden eseceği belli olmaz',
       crystal: 'Kristaller büyüyüp küçülür',
       ocean: 'Yavaşça süzülerek düşersin',
       honey: 'Bal ayağına yapışır, seni tutar',
@@ -12378,10 +12488,10 @@ function _iterableToArrayLimit(r, t) { var e = null == r ? null : "undefined" !=
       mine: 'Karanlık · bastığın zemin aydınlanır',
       mirror: 'Duvar yok · bir yandan çık, öbüründen gir',
       clock: 'Mavi saat durdurur, kırmızı hızlandırır',
-      temple: 'Taş bloklar iner kalkar',
-      haunted: 'Soluk platformlar basınca kaybolur',
-      carnival: 'Platformlar daire çizerek döner',
-      lava: 'Aşağıda lav var · kule hızlı kayar',
+      temple: 'Taşlar titrer, sonra küt diye iner',
+      haunted: 'Soluk platformlar yer değiştirir',
+      carnival: 'Platformlar döner · bazıları yön değiştirir',
+      lava: 'Lav ara sıra kabarır · altta oyalanma',
       cyber: 'Neon platformlar yanıp söner',
       space: 'Az yer çekimi · platformlar süzülür'
     };
@@ -12641,7 +12751,7 @@ function _iterableToArrayLimit(r, t) { var e = null == r ? null : "undefined" !=
     requestAnimationFrame(loop);
   }
   /* telefon eski surumu hafizadan acarsa kendini yeniler */
-  var SURUM = '26',
+  var SURUM = '27',
     surumT = 0;
   function surumBak() {
     if (typeof fetch !== 'function' || location.protocol !== 'https:' || Date.now() - surumT < 5000) return;

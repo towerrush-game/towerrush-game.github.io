@@ -8429,10 +8429,12 @@ function _iterableToArrayLimit(r, t) { var e = null == r ? null : "undefined" !=
     if (c >= 2.6) k = k * k * (3 - 2 * k);
     return p.y0 - 10 + 42 * k;
   }
+  /* tahterevalli: bosta salinma */
+  function seeIdle(p, t) { return .2 * Math.sin(t * 2.3 + p.i * 1.7); }
   /* lunapark: bazilari yavaslar, durur, ters doner */
   function spinA(p, t) {
-    if (!p.rv) return t * 1.5 * p.sd + p.ph;
-    return p.ph + p.sd * 3.6 * Math.asin(.96 * Math.sin(t * .698 + p.ph)) / 1.287;
+    if (!p.rv) return t * p.wv * p.sd + p.ph;
+    return p.ph + p.sd * 3.6 * Math.asin(.96 * Math.sin(t * .698 * p.wv / 1.5 + p.ph)) / 1.287;
   }
   /* perili: soluk platform baska yere isinlanir */
   function ghostPuff(p) {
@@ -8450,10 +8452,11 @@ function _iterableToArrayLimit(r, t) { var e = null == r ? null : "undefined" !=
     if (Math.abs(p.y - P.y) < 260) tone(620, .16, 'sine', .035, .5);
   }
   var WALLGRACE = .38;
-  var STICKT = .3;
+  var STICKT = .48,
+    GOOT = .5;
   /* zorluk tablosu: bolum basina kule hizi, platform genisligi, ozel zemin orani, duvar sekme gucu */
   var DIF = {
-    spd: [52, 68, 79, 107, 114, 94, 64, 125, 76, 125, 138, 131, 140, 150, 133, 182, 121, 165, 163, 139],
+    spd: [52, 68, 79, 109, 117, 96, 75, 128, 79, 135, 141, 134, 147, 153, 136, 185, 122, 167, 163, 139],
     wid: [165, 151, 142, 136, 126, 121, 119, 115, 108, 107, 103, 97, 93, 93, 98, 94, 88, 88, 88, 88],
     sp: [0, 0.38, 0.4, 0, 0.47, 0, 0.5, 0.4, 0, 0.45, 0.5, 0.45, 0.5, 0, 0.47, 0, 0.31, 0.5, 0, 0.4],
     item: .6,
@@ -8611,10 +8614,12 @@ function _iterableToArrayLimit(r, t) { var e = null == r ? null : "undefined" !=
     if (t === 'clock') p.good = Math.random() < .58;
     if (t === 'blink') p.ph = i * .37 % 1;
     if (t === 'spin') {
-      var rad = Math.min(34, (inner - w) / 2);
+      var rad = Math.min(rnd(20, 50), (inner - w) / 2);
       p.x0 = Math.max(WALL + rad, Math.min(W - WALL - w - rad, x));
       p.y0 = y;
       p.rad = rad;
+      p.ry = rnd(7, 20);
+      p.wv = rnd(1.05, 2.2) * (rad > 38 ? .85 : 1);
       p.ph = rnd(0, 6.28);
       p.sd = Math.random() < .5 ? -1 : 1;
       p.rv = Math.random() < .5;
@@ -9211,7 +9216,7 @@ function _iterableToArrayLimit(r, t) { var e = null == r ? null : "undefined" !=
     var zi = zoneOf(Math.max(0, -y / GAP));
     if (!ZONES[zi] || ZONES[zi].k !== 'ocean') return 0;
     var u = -y - zi * PER_ZONE * GAP, e = Math.max(0, Math.min(1, u / 320, (PER_ZONE * GAP - u) / 320));
-    return e * (10.5 * Math.sin(time * 1.05 + y * .0042) + 3 * Math.sin(y * .012 - time * 1.4 + side * 1.2));
+    return e * (13.5 * Math.sin(time * 1.1 + y * .0042) + 3.5 * Math.sin(y * .012 - time * 1.4 + side * 1.2));
   }
   function oceanBits(side, y, broke) {
     var x = (side < 0 ? WALL : W - WALL) + wallSway(side, y), cs = ['#ff7f6b', '#ffb199', '#3f8fb0', '#2c6f92', Z().br];
@@ -9301,7 +9306,7 @@ function _iterableToArrayLimit(r, t) { var e = null == r ? null : "undefined" !=
     if (p.t === 'seesaw') {
       var so = Math.max(-1, Math.min(1, (P.x - p.x - p.w / 2) / (p.w / 2)));
       p.tv += so * 8.5;
-      P.vx += so * 400 + p.tilt * 190;
+      P.vx += so * 400 + (p.tilt * .5 + seeIdle(p, time)) * 380;
       P.vy *= Math.abs(so) > .55 ? .92 : 1.06;
       tone(so > 0 ? 330 : 280, .12, 'triangle', .07, .7);
     }
@@ -9535,7 +9540,7 @@ function _iterableToArrayLimit(r, t) { var e = null == r ? null : "undefined" !=
         if (_p2.t === 'spin') {
           var _an = spinA(_p2, time);
           _p2.x = _p2.x0 + Math.cos(_an) * _p2.rad;
-          _p2.y = _p2.y0 + Math.sin(_an) * 12;
+          _p2.y = _p2.y0 + Math.sin(_an) * _p2.ry;
         }
         if (_p2.t === 'move') {
           _p2.x += _p2.dir * _p2.sp * dt;
@@ -9573,7 +9578,10 @@ function _iterableToArrayLimit(r, t) { var e = null == r ? null : "undefined" !=
     }
     if (P.rocket > 0 && P.y < -TOPF() * GAP - 60) P.rocket = 0;
     if (P.magnet > 0) P.magnet -= dt;
-    if (P.goo > 0) P.goo -= dt;
+    if (P.goo > 0) {
+      P.goo -= dt;
+      if (P.goo <= 0) for (var gi = 0; gi < 7; gi++) parts.push({ x: (P.x + P.gooX) / 2 + rnd(-10, 10), y: (P.y + P.gooY) / 2 + rnd(-16, 16), vx: rnd(-70, 70), vy: rnd(-60, 40), l: rnd(.3, .55), c: gi % 3 ? '#ffb514' : '#ffd86a', s: rnd(3, 6) });
+    }
     if (P.clk > 0) P.clk -= dt;
     if (zk === 'studio' && Math.floor(time / BEAT) !== Math.floor((time - dt) / BEAT)) tone(95, .16, 'sine', .13, .45);
     MINE += ((zk === 'mine' ? 1 : 0) - MINE) * Math.min(1, dt * 2.5);
@@ -9584,12 +9592,12 @@ function _iterableToArrayLimit(r, t) { var e = null == r ? null : "undefined" !=
         P.vy = 0;
         P.x = P.stickP.x + P.stickX;
         P.y = P.stickP.y - R;
-        P.sx = 1.12;
-        P.sy = .86;
+        P.sx = 1.12 - .07 * Math.sin((STICKT - P.stick) * 28);
+        P.sy = .86 + .09 * Math.sin((STICKT - P.stick) * 28);
         if (P.stick <= 0) {
           P.vy = -JUMP * .97;
           P.vx = inp * 60;
-          P.goo = .32;
+          P.goo = GOOT;
           P.gooX = P.x;
           P.gooY = P.stickP.y;
           P.sx = .86;
@@ -10650,7 +10658,7 @@ function _iterableToArrayLimit(r, t) { var e = null == r ? null : "undefined" !=
     });
   }
   function drawGoo() {
-    var a = P.stick > 0 ? 1 : P.goo > 0 ? P.goo / .32 : 0;
+    var a = P.stick > 0 ? 1 : P.goo > 0 ? P.goo / GOOT : 0;
     if (!a) return;
     var bx = P.stick > 0 ? P.x : P.gooX,
       by = P.stick > 0 ? P.stickP.y : P.gooY,
@@ -10745,8 +10753,8 @@ function _iterableToArrayLimit(r, t) { var e = null == r ? null : "undefined" !=
           sw0 = wallSway(side, y),
           sw1 = wallSway(side, y + SEG),
           swy = sw0 !== 0 || sw1 !== 0,
-          wx = swy && side < 0 ? x0 - 16 : x0,
-          ww = swy ? WALL + 16 : WALL;
+          wx = swy && side < 0 ? x0 - 20 : x0,
+          ww = swy ? WALL + 20 : WALL;
         if (swy) {
           ctx.save();
           ctx.transform(1, 0, (sw1 - sw0) / SEG, 1, sw0 - (sw1 - sw0) / SEG * y, 0);
@@ -10903,7 +10911,7 @@ function _iterableToArrayLimit(r, t) { var e = null == r ? null : "undefined" !=
         ctx.translate(p.x + (_shk > 1.45 && _shk < 2 ? Math.sin(time * 70) * 2.2 : p.t === 'vanish' && p.tp < .6 ? Math.sin(time * 60) * 1.8 : 0), p.y + p.dy);
         if (p.t === 'seesaw') {
           ctx.translate(p.w / 2, 6);
-          ctx.rotate(p.tilt + .14 * Math.sin(time * 2.3 + p.i * 1.7));
+          ctx.rotate(p.tilt + seeIdle(p, time));
           ctx.translate(-p.w / 2, -6);
         }
         if (p.drop) ctx.rotate(Math.min(.4, p.dy * .003) * (p.i % 2 ? 1 : -1));
@@ -11815,7 +11823,7 @@ function _iterableToArrayLimit(r, t) { var e = null == r ? null : "undefined" !=
       txt('DOKUN VE BAŞLA', W / 2, H * .82, 22, '#fff');
       ctx.globalAlpha = 1;
     }
-    txt('prototip · test sürümü 29', W / 2, H - 24, 12, 'rgba(255,255,255,.5)');
+    txt('prototip · test sürümü 30', W / 2, H - 24, 12, 'rgba(255,255,255,.5)');
     UI.push({
       x: 0,
       y: 0,
@@ -12801,7 +12809,7 @@ function _iterableToArrayLimit(r, t) { var e = null == r ? null : "undefined" !=
     requestAnimationFrame(loop);
   }
   /* telefon eski surumu hafizadan acarsa kendini yeniler */
-  var SURUM = '29',
+  var SURUM = '30',
     surumT = 0;
   function surumBak() {
     if (typeof fetch !== 'function' || location.protocol !== 'https:' || Date.now() - surumT < 5000) return;

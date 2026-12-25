@@ -5059,6 +5059,22 @@ function _iterableToArrayLimit(r, t) { var e = null == r ? null : "undefined" !=
         ctx.fill();
       });
     };
+    var motes = function motes(ctx, W, H, cam, t, n, cols, up, kind) {
+      for (var i = 0; i < n; i++) {
+        var x = (h(i * 3.1) * W + Math.sin(t * (.5 + h(i)) + i) * 16 + W) % W,
+          y = ((h(i * 1.7) * (H + 40) + cam * .22 + t * up * (14 + h(i + 2) * 22)) % (H + 40) + H + 40) % (H + 40) - 20,
+          r = 1.4 + h(i + 7) * 2;
+        ctx.globalAlpha = .35 + .4 * Math.abs(Math.sin(t * 1.5 + i * 2));
+        ctx.fillStyle = cols[i % cols.length];
+        if (kind) rotNew(ctx, x, y, t * 1.6 + i, function () {
+          ctx.fillRect(-r * 1.6, -r * .8, r * 3.2, r * 1.6);
+        });else {
+          E(ctx, x, y, r, r);
+          ctx.fill();
+        }
+      }
+      ctx.globalAlpha = 1;
+    };
     Z2.toy = {
       bg: function bg(ctx, W, H, cam, t) {
         ctx.fillStyle = lg(ctx, 0, H, [[0, '#5fb7e8'], [.55, '#9fdcf2'], [1, '#ffe9b8']]);
@@ -5150,6 +5166,7 @@ function _iterableToArrayLimit(r, t) { var e = null == r ? null : "undefined" !=
             ctx.fill();
           }
         }
+        motes(ctx, W, H, cam, t, 16, ['#ff6b6b', '#ffd23f', '#58c97a', '#5a9bff', '#ffffff'], 1, 1);
       },
       wall: function wall(ctx, x, y, w, hh, side, hp, i, t) {
         wallNew(ctx, x, y, w, hh, side, '#d9a066', '#f7d29b', function () {
@@ -5273,6 +5290,12 @@ function _iterableToArrayLimit(r, t) { var e = null == r ? null : "undefined" !=
         ctx.fillStyle = 'rgba(255,255,255,.4)';
         ctx.font = 'bold 20px sans-serif';
         for (i = 0; i < 9; i++) ctx.fillText(i % 2 ? '\u266A' : '\u266B', h(i) * W + Math.sin(t + i) * 12, H - (h(i + 4) * H + t * 34) % (H + 30) + 20);
+        motes(ctx, W, H, cam, t, 14, ['#ff4f8a', '#3ad0ff', '#ffe14a'], -1, 0);
+        var gl = ctx.createLinearGradient(0, H * .6, 0, H);
+        gl.addColorStop(0, 'rgba(255,80,160,0)');
+        gl.addColorStop(1, 'rgba(255,80,160,' + .28 * bt * bt + ')');
+        ctx.fillStyle = gl;
+        ctx.fillRect(0, H * .6, W, H * .4);
       },
       wall: function wall(ctx, x, y, w, hh, side, hp, i, t) {
         wallNew(ctx, x, y, w, hh, side, '#170d26', '#3a2350', function () {
@@ -5440,6 +5463,7 @@ function _iterableToArrayLimit(r, t) { var e = null == r ? null : "undefined" !=
           E(ctx, mx + 13, my + 17, 6, 6);
           ctx.fill();
         }
+        motes(ctx, W, H, cam, t, 12, ['#ffcf7a', '#c99a62'], 1, 0);
       },
       wall: function wall(ctx, x, y, w, hh, side, hp, i, t) {
         wallNew(ctx, x, y, w, hh, side, '#2c1e15', '#6a4a30', function () {
@@ -5568,6 +5592,7 @@ function _iterableToArrayLimit(r, t) { var e = null == r ? null : "undefined" !=
           ctx.lineTo(px - 2, py);
           ctx.fill();
         }
+        motes(ctx, W, H, cam, t, 12, ['#ffffff', '#ffe39a', '#a5fff0'], -1, 0);
       },
       wall: function wall(ctx, x, y, w, hh, side, hp, i, t) {
         /* duvar yok: gecilen isikli kapi */
@@ -5681,6 +5706,7 @@ function _iterableToArrayLimit(r, t) { var e = null == r ? null : "undefined" !=
           ctx.fillStyle = 'rgba(255,255,255,.35)';
           ctx.fill();
         });
+        motes(ctx, W, H, cam, t, 16, ['#ffd98a', '#e8bd62'], -1, 0);
       },
       wall: function wall(ctx, x, y, w, hh, side, hp, i, t) {
         wallNew(ctx, x, y, w, hh, side, '#2a2140', '#6d5260', function () {
@@ -8368,9 +8394,10 @@ function _iterableToArrayLimit(r, t) { var e = null == r ? null : "undefined" !=
   var STICKT = .3;
   /* zorluk tablosu: bolum basina kule hizi, platform genisligi, ozel zemin orani, duvar sekme gucu */
   var DIF = {
-    spd: [50, 60, 70, 80, 82, 102, 97, 82, 108, 79, 119, 130, 128, 131, 137, 119, 156, 160, 168, 135],
-    wid: [165, 159, 153, 147, 141, 136, 134, 130, 123, 122, 118, 112, 108, 103, 108, 104, 98, 98, 98, 98],
+    spd: [52, 68, 79, 90, 93, 115, 111, 87, 122, 89, 133, 147, 134, 138, 144, 121, 164, 168, 176, 142],
+    wid: [165, 151, 142, 136, 126, 121, 119, 115, 108, 107, 103, 97, 93, 93, 98, 94, 88, 88, 88, 88],
     sp: [0, .38, .4, 0, 0, .4, .45, .5, .47, 0, .45, .5, .47, .5, 0, .31, 0, 0, .5, .4],
+    item: .6,
     kick: [1, 1, 1, .97, .95, .94, .92, .9, .88, .87, .85, .85, .82, .8, .8, .8, .8, .78, .72, .66]
   };
   var DZ = function DZ(k, z) {
@@ -8535,7 +8562,7 @@ function _iterableToArrayLimit(r, t) { var e = null == r ? null : "undefined" !=
   function spawnItems(p, z) {
     if (p.i < 2) return;
     var r = Math.random();
-    if (p.i > 8 && r < .04 - Math.min(19, z) * .001) {
+    if (p.i > 8 && r < DIF.item * (.04 - Math.min(19, z) * .001)) {
       items.push({
         x: p.x + p.w / 2,
         y: p.y - 34,
@@ -9189,8 +9216,8 @@ function _iterableToArrayLimit(r, t) { var e = null == r ? null : "undefined" !=
     P.vy = -(JUMP + Math.min(sp, MAXV * 1.1) * 0.72) * JM;
     if (p.t === 'seesaw') {
       var so = Math.max(-1, Math.min(1, (P.x - p.x - p.w / 2) / (p.w / 2)));
-      p.tv += so * 5.5;
-      P.vx += so * 300;
+      p.tv += so * 7.5;
+      P.vx += so * 345;
       P.vy *= Math.abs(so) > .55 ? .92 : 1.06;
       tone(so > 0 ? 330 : 280, .12, 'triangle', .07, .7);
     }
@@ -9372,8 +9399,8 @@ function _iterableToArrayLimit(r, t) { var e = null == r ? null : "undefined" !=
         var _p = _step7.value;
         if (_p.sq > 0) _p.sq = Math.max(0, _p.sq - dt * 3);
         if (_p.t === 'seesaw') {
-          _p.tv += (-_p.tilt * 70 - _p.tv * 5) * dt;
-          _p.tilt = Math.max(-.42, Math.min(.42, _p.tilt + _p.tv * dt));
+          _p.tv += (-_p.tilt * 52 - _p.tv * 3.4) * dt;
+          _p.tilt = Math.max(-.5, Math.min(.5, _p.tilt + _p.tv * dt));
         }
         if (_p.fade >= 0) {
           _p.fade -= dt;
@@ -10746,7 +10773,7 @@ function _iterableToArrayLimit(r, t) { var e = null == r ? null : "undefined" !=
         ctx.translate(p.x, p.y + p.dy);
         if (p.t === 'seesaw') {
           ctx.translate(p.w / 2, 6);
-          ctx.rotate(p.tilt);
+          ctx.rotate(p.tilt + .055 * Math.sin(time * 2.3 + p.i * 1.7));
           ctx.translate(-p.w / 2, -6);
         }
         if (p.drop) ctx.rotate(Math.min(.4, p.dy * .003) * (p.i % 2 ? 1 : -1));
@@ -11628,7 +11655,7 @@ function _iterableToArrayLimit(r, t) { var e = null == r ? null : "undefined" !=
       txt('DOKUN VE BAŞLA', W / 2, H * .82, 22, '#fff');
       ctx.globalAlpha = 1;
     }
-    txt('prototip · test sürümü 25', W / 2, H - 24, 12, 'rgba(255,255,255,.5)');
+    txt('prototip · test sürümü 26', W / 2, H - 24, 12, 'rgba(255,255,255,.5)');
     UI.push({
       x: 0,
       y: 0,
@@ -12614,7 +12641,7 @@ function _iterableToArrayLimit(r, t) { var e = null == r ? null : "undefined" !=
     requestAnimationFrame(loop);
   }
   /* telefon eski surumu hafizadan acarsa kendini yeniler */
-  var SURUM = '25',
+  var SURUM = '26',
     surumT = 0;
   function surumBak() {
     if (typeof fetch !== 'function' || location.protocol !== 'https:' || Date.now() - surumT < 5000) return;

@@ -9115,7 +9115,12 @@ function _iterableToArrayLimit(r, t) { var e = null == r ? null : "undefined" !=
     try {
       for (_iterator3.s(); !(_step3 = _iterator3.n()).done;) {
         var q = _step3.value;
-        q.vy += 900 * dt;
+        if (q.f) {
+          var fk = Math.min(1, dt * 2.6);
+          q.a += q.va * dt;
+          q.vx += (Math.sin(q.a) * 14 - q.vx) * fk;
+          q.vy += ((q.f === 2 ? -95 : 26) - q.vy) * fk;
+        } else q.vy += 900 * dt;
         q.x += q.vx * dt;
         q.y += q.vy * dt;
         q.l -= dt;
@@ -9201,6 +9206,18 @@ function _iterableToArrayLimit(r, t) { var e = null == r ? null : "undefined" !=
       pop(P.x, P.y - 34, 'ZIPLA!', '#d2bcff', 16);
     }
   }
+  /* okyanus: duvarlar suda yosun gibi salinir (sadece goruntu, carpma yeri sabit) */
+  function wallSway(side, y) {
+    var zi = zoneOf(Math.max(0, -y / GAP));
+    if (!ZONES[zi] || ZONES[zi].k !== 'ocean') return 0;
+    var u = -y - zi * PER_ZONE * GAP, e = Math.max(0, Math.min(1, u / 260, (PER_ZONE * GAP - u) / 260));
+    return e * (3.4 * Math.sin(y * .011 + time * 1.15 + side * 1.3) + 1.8 * Math.sin(y * .023 - time * .8 + side));
+  }
+  function oceanBits(side, y, broke) {
+    var x = side < 0 ? WALL : W - WALL, cs = ['#ff7f6b', '#ffb199', '#3f8fb0', '#2c6f92', Z().br];
+    for (var i = 0; i < (broke ? 15 : 4); i++) parts.push({ x: x + side * rnd(0, 12), y: y + rnd(-34, 34), vx: -side * rnd(40, broke ? 260 : 150), vy: rnd(-90, 60), l: rnd(1.6, broke ? 3.4 : 2.2), c: cs[Math.floor(Math.random() * cs.length)], s: broke ? rnd(6, 12) : rnd(4, 7), f: 1, a: rnd(0, 6), va: rnd(-2.2, 2.2) });
+    for (var j = 0; j < (broke ? 14 : 8); j++) parts.push({ x: x, y: y + rnd(-22, 22), vx: -side * rnd(20, 120), vy: rnd(-60, 20), l: rnd(.9, 2), c: 'rgba(225,250,255,.9)', s: rnd(3, 8), f: 2, a: rnd(0, 6), va: 5 });
+  }
   function hitWall(side) {
     var id = CH().id,
       k = wkey(side, P.y),
@@ -9235,7 +9252,7 @@ function _iterableToArrayLimit(r, t) { var e = null == r ? null : "undefined" !=
       P.sy = 1.08;
       var broke = nh === 0;
       shake = Math.max(shake, broke ? 5 : 2);
-      burst(side < 0 ? WALL : W - WALL, P.y, broke ? 26 : 10, id === 'shade' ? '#5b3d8f' : Z().br, 320, 5);
+      if (kindAt(P.y) === 'ocean') oceanBits(side, P.y, broke);else burst(side < 0 ? WALL : W - WALL, P.y, broke ? 26 : 10, id === 'shade' ? '#5b3d8f' : Z().br, 320, 5);
       if (broke) {
         noise(.35, .25);
         tone(90, .3, 'sawtooth', .1, .5);
@@ -10724,18 +10741,28 @@ function _iterableToArrayLimit(r, t) { var e = null == r ? null : "undefined" !=
       var x0 = side < 0 ? 0 : W - WALL;
       for (var i = i0; i <= i1; i++) {
         var hp = walls[side + ':' + i] !== undefined ? walls[side + ':' + i] : WALLHP,
-          y = i * SEG;
+          y = i * SEG,
+          sw0 = wallSway(side, y),
+          sw1 = wallSway(side, y + SEG),
+          swy = sw0 !== 0 || sw1 !== 0,
+          wx = swy && side < 0 ? x0 - 6 : x0,
+          ww = swy ? WALL + 6 : WALL;
+        if (swy) {
+          ctx.save();
+          ctx.transform(1, 0, (sw1 - sw0) / SEG, 1, sw0 - (sw1 - sw0) / SEG * y, 0);
+        }
         if (hp <= 0) {
           ctx.fillStyle = 'rgba(0,0,0,.6)';
-          ctx.fillRect(x0, y, WALL, SEG);
+          ctx.fillRect(wx, y, ww, SEG);
           ctx.fillStyle = z.br;
-          ctx.fillRect(x0, y, WALL, 4);
-          ctx.fillRect(x0, y + SEG - 4, WALL, 4);
+          ctx.fillRect(wx, y, ww, 4);
+          ctx.fillRect(wx, y + SEG - 4, ww, 4);
+          if (swy) ctx.restore();
           continue;
         }
         var wz = Math.min(ZONES.length - 1, zoneOf(Math.max(0, Math.floor(-y / GAP)))),
           wk = ZONES[wz % ZONES.length].k;
-        Z2[wk].wall(ctx, x0, y, WALL, SEG, side, hp, i, time);
+        Z2[wk].wall(ctx, wx, y, ww, SEG, side, hp, i, time);
         if (hp < WALLHP) {
           ctx.strokeStyle = 'rgba(0,0,0,.7)';
           ctx.lineWidth = 2;
@@ -10747,6 +10774,7 @@ function _iterableToArrayLimit(r, t) { var e = null == r ? null : "undefined" !=
           ctx.lineTo(cx - side * 14, y + 62);
           ctx.stroke();
         }
+        if (swy) ctx.restore();
       }
     }
     {
@@ -11075,7 +11103,29 @@ function _iterableToArrayLimit(r, t) { var e = null == r ? null : "undefined" !=
         var _q8 = _step11.value;
         ctx.globalAlpha = Math.min(1, _q8.l * 2);
         ctx.fillStyle = _q8.c;
-        ctx.fillRect(_q8.x - _q8.s / 2, _q8.y - _q8.s / 2, _q8.s, _q8.s);
+        if (_q8.f === 1) {
+          ctx.save();
+          ctx.translate(_q8.x, _q8.y);
+          ctx.rotate(_q8.a);
+          ctx.strokeStyle = 'rgba(8,30,50,.75)';
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.moveTo(-_q8.s * .6, -_q8.s * .3);
+          ctx.lineTo(_q8.s * .1, -_q8.s * .55);
+          ctx.lineTo(_q8.s * .6, 0);
+          ctx.lineTo(_q8.s * .15, _q8.s * .5);
+          ctx.lineTo(-_q8.s * .5, _q8.s * .35);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+          ctx.restore();
+        } else if (_q8.f === 2) {
+          ctx.strokeStyle = _q8.c;
+          ctx.lineWidth = 1.4;
+          ctx.beginPath();
+          ctx.arc(_q8.x, _q8.y, _q8.s / 2, 0, 7);
+          ctx.stroke();
+        } else ctx.fillRect(_q8.x - _q8.s / 2, _q8.y - _q8.s / 2, _q8.s, _q8.s);
       }
     } catch (err) {
       _iterator11.e(err);
@@ -11765,7 +11815,7 @@ function _iterableToArrayLimit(r, t) { var e = null == r ? null : "undefined" !=
       txt('DOKUN VE BAŞLA', W / 2, H * .82, 22, '#fff');
       ctx.globalAlpha = 1;
     }
-    txt('prototip · test sürümü 27', W / 2, H - 24, 12, 'rgba(255,255,255,.5)');
+    txt('prototip · test sürümü 28', W / 2, H - 24, 12, 'rgba(255,255,255,.5)');
     UI.push({
       x: 0,
       y: 0,
@@ -12751,7 +12801,7 @@ function _iterableToArrayLimit(r, t) { var e = null == r ? null : "undefined" !=
     requestAnimationFrame(loop);
   }
   /* telefon eski surumu hafizadan acarsa kendini yeniler */
-  var SURUM = '27',
+  var SURUM = '28',
     surumT = 0;
   function surumBak() {
     if (typeof fetch !== 'function' || location.protocol !== 'https:' || Date.now() - surumT < 5000) return;

@@ -9707,6 +9707,7 @@ function _iterableToArrayLimit(r, t) { var e = null == r ? null : "undefined" !=
     endCombo();
     coins += runCoins;
     SV.gems += runGems;
+    P.eskiKat = SV.maxFloor;
     SV.maxFloor = Math.max(SV.maxFloor, floorMax);
     SV.runs++;
     try {
@@ -11823,7 +11824,7 @@ function _iterableToArrayLimit(r, t) { var e = null == r ? null : "undefined" !=
       txt('DOKUN VE BAŞLA', W / 2, H * .82, 22, '#fff');
       ctx.globalAlpha = 1;
     }
-    txt('prototip · test sürümü 30', W / 2, H - 24, 12, 'rgba(255,255,255,.5)');
+    txt('prototip · test sürümü 31', W / 2, H - 24, 12, 'rgba(255,255,255,.5)');
     UI.push({
       x: 0,
       y: 0,
@@ -12700,6 +12701,18 @@ function _iterableToArrayLimit(r, t) { var e = null == r ? null : "undefined" !=
       });
     }
   }
+  /* dusunce: rekora ya da yeni bolume az kaldiysa soyle (8 kat ve alti) */
+  var ZDAT = { city: "ŞEHİR'E", candy: "ŞEKER DİYARI'NA", forest: "ORMAN'A", sakura: "SAKURA BAHÇESİ'NE", crystal: "KRİSTAL MAĞARA'YA", ice: "BUZ'A", honey: "BAL KOVANI'NA", mushroom: "MANTAR VADİSİ'NE", ocean: "OKYANUS'A", toy: "OYUNCAK ODASI'NA", temple: "ANTİK TAPINAK'A", studio: "MÜZİK STÜDYOSU'NA", carnival: "LUNAPARK'A", mine: "MADEN'E", haunted: "PERİLİ GECE'YE", mirror: "AYNA SARAYI'NA", cyber: "NEON ŞEHİR'E", clock: "SAAT KULESİ'NE", lava: "LAV'A", space: "UZAY'A" };
+  function azKaldi() {
+    var rk = (P.eskiKat || 0) - floorMax,
+      zi = zoneOf(floorMax) + 1,
+      zk = zi < ZONES.length ? zi * PER_ZONE - floorMax : 99,
+      ro = !P.newBest && floorMax >= 5 && rk >= 0 && rk <= 8,
+      zo = zk <= 8;
+    if (ro && (!zo || rk <= zk)) return { a: rk ? 'REKORUNA' : 'REKORUNLA AYNI KAT!', b: rk ? rk + ' kat kaldı!' : '1 kat daha çıksan geçiyordun', c: '#d9820f' };
+    if (zo) return { a: ZDAT[ZONES[zi].k], b: zk + ' kat kaldı!', c: ZONES[zi].br };
+    return null;
+  }
   function drawOver() {
     if (P.win) {
       drawWin();
@@ -12725,8 +12738,22 @@ function _iterableToArrayLimit(r, t) { var e = null == r ? null : "undefined" !=
     pill(W / 2 - 112, H * .44 + 62, 108, 'coin', '+' + runCoins, '#ffe066');
     pill(W / 2 + 4, H * .44 + 62, 108, 'gem', '+' + runGems, '#8ff8ff');
     txt(P.newBest ? 'YENİ REKOR!' : 'REKOR ' + best, W / 2, H * .44 + 118, P.newBest ? 24 : 15, P.newBest ? '#ffe066' : 'rgba(255,255,255,.8)');
-    var nzi = zoneOf(floorMax) + 1;
-    if (nzi < ZONES.length) {
+    var nzi = zoneOf(floorMax) + 1,
+      azk = azKaldi();
+    if (azk) {
+      var azy = H * .44 + 158,
+        azp = 1 + .03 * Math.sin(time * 5);
+      ctx.save();
+      ctx.translate(W / 2, azy);
+      ctx.scale(azp, azp);
+      ctx.fillStyle = 'rgba(0,0,0,.4)';
+      rr(-W / 2 + WALL + 14, -25, W - 2 * WALL - 28, 56, 15);
+      ctx.fillStyle = azk.c;
+      rr(-W / 2 + WALL + 14, -29, W - 2 * WALL - 28, 56, 15);
+      txt(azk.a, 0, -13, 17, '#fff');
+      txt(azk.b, 0, 11, azk.b.length > 16 ? 17 : 23, '#ffe066');
+      ctx.restore();
+    } else if (nzi < ZONES.length) {
       var left = nzi * PER_ZONE - floorMax,
         nzz = ZONES[nzi],
         seen = nzi <= Math.floor(SV.maxFloor / PER_ZONE),
@@ -12742,8 +12769,8 @@ function _iterableToArrayLimit(r, t) { var e = null == r ? null : "undefined" !=
       txt(left <= 5 ? 'KIL PAYI! Sadece ' + left + ' kat kaldı!' : left + ' kat kaldı', W / 2, ny + 10, left <= 5 ? 16 * pul : 13, left <= 5 ? '#ffe066' : 'rgba(255,255,255,.9)');
     }
     if (overT > 0.6) {
-      button(W / 2 - 110, H * .7, 220, 58, 'TEKRAR', '#ff8a1f', 28, startGame);
-      button(W / 2 - 110, H * .7 + 72, 220, 48, 'ANA MENÜ', '#5b3d8f', 20, function () {
+      button(W / 2 - 110, Math.max(H * .7, H * .44 + 200), 220, 58, 'TEKRAR', '#ff8a1f', 28, startGame);
+      button(W / 2 - 110, Math.max(H * .7, H * .44 + 200) + 72, 220, 48, 'ANA MENÜ', '#5b3d8f', 20, function () {
         return go('home');
       });
     }
@@ -12809,7 +12836,7 @@ function _iterableToArrayLimit(r, t) { var e = null == r ? null : "undefined" !=
     requestAnimationFrame(loop);
   }
   /* telefon eski surumu hafizadan acarsa kendini yeniler */
-  var SURUM = '30',
+  var SURUM = '31',
     surumT = 0;
   function surumBak() {
     if (typeof fetch !== 'function' || location.protocol !== 'https:' || Date.now() - surumT < 5000) return;

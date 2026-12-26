@@ -8589,7 +8589,7 @@ function _iterableToArrayLimit(r, t) { var e = null == r ? null : "undefined" !=
   function towerSpeed() {
     var f = Math.min(19, floorMax / PER_ZONE),
       a = Math.floor(f);
-    return DZ('spd', a) + (DZ('spd', a + 1) - DZ('spd', a)) * (f - a);
+    return (DZ('spd', a) + (DZ('spd', a + 1) - DZ('spd', a)) * (f - a)) * (KULE === 2 ? Math.max(.66, Math.min(1, Math.pow(H / 845, 1.4))) : 1);
   }
   var ROCKT = .8;
   var SPEC = {
@@ -9871,7 +9871,7 @@ function _iterableToArrayLimit(r, t) { var e = null == r ? null : "undefined" !=
   /* true: icinden gec */
   function n4Pre(p) { if (p.t === 'kilic') return kilF(p, time) < .95; if (p.ct > .45 && p.ct < 1.95) return true; return false; }
   function n4Land(p) {
-    if (p.t === 'bant') { var ay = P.vx * p.yd; P.vx += p.yd * (p.sp > 150 ? 250 : 165); if (ay > 60) P.vy *= p.sp > 150 ? 1.13 : 1.07; else if (ay < -60) P.vy *= .95; tone(p.yd > 0 ? 300 : 260, .08, 'square', .035, 1.2); if (p.val && Math.abs(P.x - valX(p, time)) < 26) { runCoins += 2; pop(P.x, p.y - 44, '+2', '#ffe066', 20); burst(valX(p, time), p.y - 12, 14, ['#e8455c', '#2f9ad8', '#ffb52f', '#4fb86a'][p.val % 4], 220, 5); p.val = 0; sfx('coin'); evG(0); } }
+    if (p.t === 'bant') { var ay = P.vx * p.yd; P.bnt = Math.abs(P.vx) < 60 ? .5 : 0; P.vx += p.yd * (p.sp > 150 ? 250 : 165); if (ay > 60) P.vy *= p.sp > 150 ? 1.13 : 1.07; else if (ay < -60) P.vy *= .95; tone(p.yd > 0 ? 300 : 260, .08, 'square', .035, 1.2); if (p.val && Math.abs(P.x - valX(p, time)) < 26) { runCoins += 2; pop(P.x, p.y - 44, '+2', '#ffe066', 20); burst(valX(p, time), p.y - 12, 14, ['#e8455c', '#2f9ad8', '#ffb52f', '#4fb86a'][p.val % 4], 220, 5); p.val = 0; sfx('coin'); evG(0); } }
     if (p.t === 'yap' && !p.kil && yapF(p, time) === 0) { p.kil = p.es.kil = 1; p.x = yapX(p, time); p.es.x = yapX(p.es, time); runCoins += 1; burst(p.cx, p.y + 8, 20, '#ffd23f', 240, 5); tone(660, .07, 'square', .06); setTimeout(function () { tone(990, .16, 'triangle', .08); }, 60); evG(0); }
     if (p.t === 'asn' && !N4.asn && Math.abs(P.x - p.x - p.w / 2) < p.w / 2 + 6) { var d = asnD(p, time); N4.asn = { p: p, d: d, u: 0, y0: p.y, dy: d > 0 ? -3.25 * GAP : 1.6 * GAP, s: d > 0 ? 1.05 : .75 }; P.vx = P.vy = 0; p.gone = true; tone(d > 0 ? 880 : 520, .14, 'sine', .09); setTimeout(function () { tone(d > 0 ? 1175 : 392, .22, 'sine', .08); }, 110); evG(d > 0 ? 0 : 1); }
   }
@@ -10330,6 +10330,7 @@ function _iterableToArrayLimit(r, t) { var e = null == r ? null : "undefined" !=
   function land(p) {
     P.y = p.y - R;
     P.lastWall = 0;
+    P.bnt = 0;
     P.kicks = 0;
     p.cry = lookFor(CH()).myth ? 1 : 0;
     var sp = Math.abs(P.vx),
@@ -10511,7 +10512,7 @@ function _iterableToArrayLimit(r, t) { var e = null == r ? null : "undefined" !=
       P.vx += inp * ACC * (P.boy > 1.1 ? .62 : P.boy < .9 ? 1.12 : 1) * dt;
       P.face = inp;
     } else {
-      var f = (frost ? FRIC * .1 : FRIC) * dt;
+      var f = (frost ? FRIC * .1 : FRIC) * (P.bnt > 0 ? .2 : 1) * dt;
       if (zk === 'sakura' && Math.abs(WINDAT(time)) > .05) f *= .08;
       if (P.boy < .9) f *= .3;
       P.vx = Math.abs(P.vx) <= f ? 0 : P.vx - Math.sign(P.vx) * f;
@@ -10639,6 +10640,7 @@ function _iterableToArrayLimit(r, t) { var e = null == r ? null : "undefined" !=
     }
     if (P.rocket > 0 && P.y < -TOPF() * GAP - 60) P.rocket = 0;
     if (P.magnet > 0) P.magnet -= dt;
+    if (P.bnt > 0) P.bnt -= dt;
     if (P.goo > 0) {
       P.goo -= dt;
       if (P.goo <= 0) for (var gi = 0; gi < 7; gi++) parts.push({ x: (P.x + P.gooX) / 2 + rnd(-10, 10), y: (P.y + P.gooY) / 2 + rnd(-16, 16), vx: rnd(-70, 70), vy: rnd(-60, 40), l: rnd(.3, .55), c: gi % 3 ? '#ffb514' : '#ffd86a', s: rnd(3, 6) });
@@ -12738,7 +12740,7 @@ function _iterableToArrayLimit(r, t) { var e = null == r ? null : "undefined" !=
   var K2Z = [{ k: 'parti', n: 'DOĞUM GÜNÜ PARTİSİ', br: '#ff6f9a' }, { k: 'hava', n: 'HAVAALANI', br: '#2f7fd8' }, { k: 'kitap', n: 'KÜTÜPHANE', br: '#7d4c2a' }, { k: 'stad', n: 'STADYUM', br: '#38ad55' }, { k: 'iksir', n: 'İKSİR ODASI', br: '#2f7a5a' }, { k: 'yapboz', n: 'YAPBOZ', br: '#4f7fc0' }, { k: 'sihir', n: 'SİHİRBAZ SAHNESİ', br: '#8f1b3c' }, { k: 'boks', n: 'BOKS SALONU', br: '#b3283a' }, { k: 'kure', n: 'KAR KÜRESİ', br: '#5c93c4' }, { k: 'quiz', n: 'MATEMATİK', br: '#2f7a6a' }, { k: 'otel', n: 'OTEL', br: '#a8324a' }, { k: 'sirk', n: 'SİRK TOPU', br: '#e83a44' }, { k: 'muze', n: 'MÜZE SOYGUNU', br: '#59698c' }, { k: 'domino', n: 'DOMİNO MASASI', br: '#1a7a5c' }, { k: 'kapi', n: 'SİHİRLİ KAPILAR', br: '#7a4ab8' }, { k: 'golge', n: 'GÖLGE TAKİBİ', br: '#4e2660' }, { k: 'satranc', n: 'SATRANÇ SALONU', br: '#84552e' }, { k: 'selale', n: 'ŞELALE GEÇİDİ', br: '#2f8a98' }, { k: 'kale', n: 'KALE', br: '#4a5a86' }, { k: 'sov', n: 'ŞÖVALYE', br: '#5a3f98' }, { k: 'sov', n: 'ŞÖVALYE', br: '#5a3f98', dev: 1 }];
   /* final 50 kat: ikinci yarisi 'dev' (ayri bolum sayilmaz) */
   function BOL(L) { return L.filter(function (z) { return !z.dev; }); }
-  var K2D = { spd: [124, 110, 97, 111, 124, 134, 114, 95, 130, 98, 114, 111, 120, 120, 123, 144, 153, 141, 106, 104], wid: [131, 126, 122, 119, 117, 116, 115, 115, 111, 112, 112, 105, 107, 110, 105, 104, 103, 103, 116, 112], sp: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], kick: [1.0, 0.992, 0.983, 0.975, 0.966, 0.958, 0.949, 0.941, 0.932, 0.923, 0.915, 0.906, 0.898, 0.889, 0.881, 0.873, 0.864, 0.855, 0.847, 0.839] };
+  var K2D = { spd: [102, 98, 74, 94, 98, 134, 102, 84, 130, 98, 114, 111, 120, 120, 123, 144, 153, 141, 106, 104], wid: [131, 126, 122, 119, 117, 116, 115, 115, 111, 112, 112, 105, 107, 110, 105, 104, 103, 103, 116, 112], sp: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], kick: [1.0, 0.992, 0.983, 0.975, 0.966, 0.958, 0.949, 0.941, 0.932, 0.923, 0.915, 0.906, 0.898, 0.889, 0.881, 0.873, 0.864, 0.855, 0.847, 0.839] };
   function kule2Acik() { return !!KULETEST || (KULE === 2 ? k1Hold.w : SV.wins || 0) > 0; }
   function kuleSec(n) {
     if (n === KULE) return;
@@ -12968,7 +12970,7 @@ function _iterableToArrayLimit(r, t) { var e = null == r ? null : "undefined" !=
       txt('DOKUN VE BAŞLA', W / 2, H * .9, 22, '#fff');
       ctx.globalAlpha = 1;
     }
-    txt('prototip · test sürümü 37', W / 2, H - 24, 12, 'rgba(255,255,255,.5)');
+    txt('prototip · test sürümü 38', W / 2, H - 24, 12, 'rgba(255,255,255,.5)');
     UI.push({
       x: 0,
       y: 0,
@@ -13225,7 +13227,7 @@ function _iterableToArrayLimit(r, t) { var e = null == r ? null : "undefined" !=
       inBekle += dt; introAl().kare(1.5 + .5 * Math.sin(inBekle * .4));
       ctx.fillStyle = 'rgba(6,3,20,.35)'; ctx.fillRect(0, 0, W, H);
       ctx.globalAlpha = .6 + .4 * Math.sin(inBekle * 4); txt('DOKUN VE BAŞLA', W / 2, H * .5, 30, '#ffe066'); ctx.globalAlpha = 1;
-      txt('test sürümü 37', W / 2, H - 24, 12, 'rgba(255,255,255,.5)');
+      txt('test sürümü 38', W / 2, H - 24, 12, 'rgba(255,255,255,.5)');
       UI.push({ x: 0, y: 0, w: W, h: H, fn: function () { inHaz = 1; } }); return;
     }
     if (inBekle < .7 && AC && inT === 0 && !(inBuf && AC.state === 'running')) inBekle += dt; else inT += dt;
@@ -14442,7 +14444,7 @@ function _iterableToArrayLimit(r, t) { var e = null == r ? null : "undefined" !=
     requestAnimationFrame(loop);
   }
   /* telefon eski surumu hafizadan acarsa kendini yeniler */
-  var SURUM = '37',
+  var SURUM = '38',
     surumT = 0;
   function surumBak() {
     if (typeof fetch !== 'function' || location.protocol !== 'https:' || Date.now() - surumT < 5000) return;

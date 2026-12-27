@@ -6574,14 +6574,14 @@ function _iterableToArrayLimit(r, t) { var e = null == r ? null : "undefined" !=
       ctx.translate(cx, 4);
       ctx.rotate(kd * .16);
       ctx.translate(-cx, -4);
-      glow(ctx, cx, -4, w * .7, 'rgba(110,255,220,A)', (.25 + .2 * pul).toFixed(2));
+      glow(ctx, cx, -4, w * .7, 'rgba(255,120,110,A)', (.25 + .2 * pul).toFixed(2));
       ctx.beginPath();
       ctx.moveTo(-4, 8);
       ctx.quadraticCurveTo(-2, -18, cx, -20);
       ctx.quadraticCurveTo(w + 2, -18, w + 4, 8);
       ctx.quadraticCurveTo(cx, 2, -4, 8);
       ctx.closePath();
-      ctx.fillStyle = lg(ctx, -20, 8, [[0, '#9dfff0'], [.5, '#38d6c0'], [1, '#1f8f9a']]);
+      ctx.fillStyle = lg(ctx, -20, 8, [[0, '#ff9a7a'], [.5, '#f0483c'], [1, '#a81c34']]);
       ctx.fill();
       ctx.lineWidth = 2.6;
       ctx.strokeStyle = O;
@@ -13045,7 +13045,7 @@ function _iterableToArrayLimit(r, t) { var e = null == r ? null : "undefined" !=
       txt('DOKUN VE BAŞLA', W / 2, H * .9, 22, '#fff');
       ctx.globalAlpha = 1;
     }
-    txt('prototip · test sürümü 42', W / 2, H - 24, 12, 'rgba(255,255,255,.5)');
+    txt('prototip · test sürümü 43', W / 2, H - 24, 12, 'rgba(255,255,255,.5)');
     UI.push({
       x: 0,
       y: 0,
@@ -13302,7 +13302,7 @@ function _iterableToArrayLimit(r, t) { var e = null == r ? null : "undefined" !=
       inBekle += dt; introAl().kare(1.5 + .5 * Math.sin(inBekle * .4));
       ctx.fillStyle = 'rgba(6,3,20,.35)'; ctx.fillRect(0, 0, W, H);
       ctx.globalAlpha = .6 + .4 * Math.sin(inBekle * 4); txt('DOKUN VE BAŞLA', W / 2, H * .5, 30, '#ffe066'); ctx.globalAlpha = 1;
-      txt('test sürümü 42', W / 2, H - 24, 12, 'rgba(255,255,255,.5)');
+      txt('test sürümü 43', W / 2, H - 24, 12, 'rgba(255,255,255,.5)');
       UI.push({ x: 0, y: 0, w: W, h: H, fn: function () { inHaz = 1; } }); return;
     }
     if (inBekle < .7 && AC && inT === 0 && !(inBuf && AC.state === 'running')) inBekle += dt; else inT += dt;
@@ -14675,7 +14675,7 @@ function _iterableToArrayLimit(r, t) { var e = null == r ? null : "undefined" !=
     requestAnimationFrame(loop);
   }
   /* telefon eski surumu hafizadan acarsa kendini yeniler */
-  var SURUM = '42',
+  var SURUM = '43',
     surumT = 0;
   function surumBak() {
     if (typeof fetch !== 'function' || location.protocol !== 'https:' || Date.now() - surumT < 5000) return;
